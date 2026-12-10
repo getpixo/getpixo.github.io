@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/shots/home-mono.webp?v=4" as="image" type="image/webp">
-<link rel="stylesheet" href="assets/site.css?v=4">
+<link rel="preload" href="assets/shots/home-mono.webp?v=6" as="image" type="image/webp">
+<link rel="stylesheet" href="assets/site.css?v=6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pixo">
 <meta property="og:title" content="Pixo, a notch for Windows">
@@ -24,7 +24,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Pixo logo and name on a dark background">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/app.js?v=4" defer></script>
+<script src="assets/app.js?v=6" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,19 +61,21 @@
         <div class="notch is-closed" id="notch" role="img" aria-label="Pixo opening from the top of the screen and showing its pages">
           <div class="shape" aria-hidden="true"></div>
           <p class="screen-hint" aria-hidden="true">Hover the top edge, or press <kbd>Win</kbd><kbd>Alt</kbd><kbd>N</kbd></p>
-          <img class="closed" src="assets/shots/closed-notch.webp?v=4" width="651" height="87" alt="">
-          <img class="pg" data-pg="home" data-tall="0" src="assets/shots/home-mono.webp?v=4" width="1320" height="816" alt="">
-          <img class="pg" data-pg="music" data-tall="0" src="assets/shots/music.webp?v=4" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="weather" data-tall="0" src="assets/shots/weather.webp?v=4" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="tools" data-tall="0" src="assets/shots/tools.webp?v=4" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="askai" data-tall="0" src="assets/shots/askai.webp?v=4" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="chat" data-tall="1" src="assets/shots/chat.webp?v=4" width="1320" height="1557" alt="" decoding="async">
-          <img class="pg" data-pg="calls" data-tall="0" src="assets/shots/calls.webp?v=4" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="toolbox" data-tall="0" src="assets/shots/toolbox.webp?v=4" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="converter" data-tall="0" src="assets/shots/converter.webp?v=4" width="1320" height="816" alt="" decoding="async">
+          <img class="closed" src="assets/shots/closed-notch.webp?v=6" width="651" height="87" alt="">
+          <img class="pg" data-pg="home" data-tall="0" src="assets/shots/home-mono.webp?v=6" width="1320" height="816" alt="">
+          <img class="pg" data-pg="music" data-tall="0" src="assets/shots/music.webp?v=6" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="weather" data-tall="0" src="assets/shots/weather.webp?v=6" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="tools" data-tall="0" src="assets/shots/tools.webp?v=6" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="askai" data-tall="0" src="assets/shots/askai.webp?v=6" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="chat" data-tall="1" src="assets/shots/chat.webp?v=6" width="1320" height="1557" alt="" decoding="async">
+          <img class="pg" data-pg="calls" data-tall="0" src="assets/shots/calls.webp?v=6" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="toolbox" data-tall="0" src="assets/shots/toolbox.webp?v=6" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="converter" data-tall="0" src="assets/shots/converter.webp?v=6" width="1320" height="816" alt="" decoding="async">
         </div>
       </div>
       <div class="chips" role="tablist" aria-label="Pages">
+        <span class="ind" aria-hidden="true"></span>
+        <button type="button" role="tab" data-pg="idle" aria-selected="false">Idle<i></i></button>
         <button type="button" role="tab" data-pg="home" aria-selected="false">Home<i></i></button>
         <button type="button" role="tab" data-pg="music" aria-selected="false">Music<i></i></button>
         <button type="button" role="tab" data-pg="weather" aria-selected="false">Weather<i></i></button>
@@ -105,7 +107,10 @@
       </div>
     </div>
     <div class="looks-art reveal">
-      <img id="theme-shot" src="assets/shots/home-mono.webp?v=4" width="1320" height="816" alt="The Home page in the Mono theme" loading="lazy">
+      <div class="xfade" id="theme-stage">
+        <img class="on" src="assets/shots/theme-mono.webp?v=6" width="1320" height="816" alt="The Home page in the Mono theme" loading="lazy">
+        <img src="assets/shots/theme-mono.webp?v=6" width="1320" height="816" alt="" loading="lazy">
+      </div>
     </div>
   </section>
 
@@ -116,12 +121,18 @@
     </div>
     <div class="win reveal">
       <div class="tabs" role="tablist" aria-label="Settings sections">
+        <span class="ind" aria-hidden="true"></span>
         <button type="button" role="tab" aria-selected="true" aria-controls="win-shot" data-set="general">General</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="win-shot" data-set="appearance">Appearance</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="win-shot" data-set="pages">Pages</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="win-shot" data-set="sounds">Sounds</button>
       </div>
-      <img id="win-shot" role="tabpanel" src="assets/shots/settings-general.webp?v=4" width="1410" height="990" alt="Pixo's Settings window, General section: language, start with Windows, hide from screen sharing and more" loading="lazy">
+      <div class="xfade win-stage" id="win-shot" role="tabpanel">
+        <img class="on" data-set="general" src="assets/shots/settings-general.webp?v=6" width="2820" height="1980" alt="Pixo's Settings window, General section: language, start with Windows, hide from screen sharing and more" loading="lazy">
+        <img data-set="appearance" src="assets/shots/settings-appearance.webp?v=6" width="2820" height="1980" alt="Pixo's Settings window, Appearance section: font, text sharpness, and the closed notch as a notch, capsule or line" loading="lazy">
+        <img data-set="pages" src="assets/shots/settings-pages.webp?v=6" width="2820" height="1980" alt="Pixo's Settings window, Pages section: which pages show, and in what order" loading="lazy">
+        <img data-set="sounds" src="assets/shots/settings-sounds.webp?v=6" width="2820" height="1980" alt="Pixo's Settings window, Sounds section: interface, face and typing sounds, how loud each is, and the sound set" loading="lazy">
+      </div>
     </div>
     <ul class="facts reveal" aria-label="Privacy">
       <li><strong>No account</strong>Install it and it works</li>
@@ -131,7 +142,7 @@
   </section>
 
   <section class="end" aria-labelledby="h-end">
-    <img class="end-notch reveal" src="assets/shots/closed-notch.webp?v=4" width="651" height="87" alt="" loading="lazy">
+    <img class="end-notch reveal" src="assets/shots/closed-notch.webp?v=6" width="651" height="87" alt="" loading="lazy">
     <h2 id="h-end" class="reveal">Try it on your screen</h2>
     <div class="actions reveal">
       <a class="btn btn-primary" href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="x64" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.5 6.5 1.8v5.6H1zM7.5 1.7 15 .7v6.7H7.5zM1 8.6h5.5v5.6L1 13.5zM7.5 8.6H15v6.7l-7.5-1z"/></svg>Download for Windows</a>

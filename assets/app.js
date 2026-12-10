@@ -52,7 +52,18 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- the notch: opens, walks through its pages, closes, again ---------- */
+  /* ---------- a highlight that slides to the picked button ---------- */
+  function slideTo(row, btn) {
+    const ind = row && row.querySelector('.ind');
+    if (!ind || !btn) { if (ind) ind.classList.remove('on'); return; }
+    ind.style.setProperty('--x', btn.offsetLeft + 'px');
+    ind.style.setProperty('--w', btn.offsetWidth + 'px');
+    ind.classList.add('on');
+    // a row that scrolls (phones): bring the button into view, without moving the page
+    if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  /* ---------- the notch: resting, then open, page after page, then resting again ---------- */
   const notch = $('notch');
   const chips = [...d.querySelectorAll('.chips [role=tab]')];
   const chipRow = d.querySelector('.chips');
@@ -60,6 +71,7 @@
   const pgs = new Map([...d.querySelectorAll('.pg')].map((im) => [im.dataset.pg, im]));
   const order = chips.map((c) => c.dataset.pg);
   const says = {
+    idle: 'Closed, it keeps to the time, the date and a little face',
     home: 'The song, Wi-Fi, Bluetooth, volume and brightness at a glance',
     music: 'The cover, the controls and the words in time with the song',
     weather: 'Now, the next hours and the week ahead',
@@ -70,88 +82,81 @@
     toolbox: 'Drop a file. Shrink it, convert it, zip it, all on your PC',
     converter: 'Units and currencies, even offline',
   };
-  const DWELL = 3200;
-  chipRow.style.setProperty('--dwell', DWELL + 'ms');
-
-  let cur = null, isOpen = false, auto = !reduce, timer = 0, visible = false, step = 0;
+  const DWELL = 3200, REST = 2600;
+  let cur = null, auto = !reduce, timer = 0, visible = false, step = 0;
 
   function setCaption(name) {
     caption.classList.add('is-out');
     setTimeout(() => { caption.textContent = says[name] || ''; caption.classList.remove('is-out'); }, 180);
   }
-  function show(name) {
-    const from = order.indexOf(cur), to = order.indexOf(name);
-    const dir = from < 0 ? 0 : to > from ? 1 : -1;
-    pgs.forEach((im, key) => {
-      if (key === name) {
-        im.style.setProperty('--dx', (dir * 18) + 'px');
-        void im.offsetWidth; // start from the side it comes from
-        im.classList.add('on');
-      } else if (im.classList.contains('on')) {
-        im.style.setProperty('--dx', (-dir * 18) + 'px');
-        im.classList.remove('on');
-      }
-    });
-    notch.classList.toggle('is-tall', pgs.get(name).dataset.tall === '1');
+  function select(name) {
+    if (name === 'idle') {
+      notch.classList.add('is-closed');
+      notch.classList.remove('is-tall');
+    } else {
+      const from = order.indexOf(cur), to = order.indexOf(name);
+      const dir = cur === null || cur === 'idle' ? 0 : to > from ? 1 : -1;
+      pgs.forEach((im, key) => {
+        if (key === name) {
+          im.style.setProperty('--dx', (dir * 18) + 'px');
+          void im.offsetWidth; // it comes in from the side it's on
+          im.classList.add('on');
+        } else if (im.classList.contains('on')) {
+          im.style.setProperty('--dx', (-dir * 18) + 'px');
+          im.classList.remove('on');
+        }
+      });
+      notch.classList.toggle('is-tall', pgs.get(name).dataset.tall === '1');
+      notch.classList.remove('is-closed');
+    }
     chips.forEach((c) => {
       const on = c.dataset.pg === name;
       c.setAttribute('aria-selected', String(on));
       c.tabIndex = on ? 0 : -1;
     });
+    slideTo(chipRow, chips.find((c) => c.dataset.pg === name));
     if (name !== cur) setCaption(name);
     cur = name;
   }
-  function open(name) {
-    isOpen = true;
-    notch.classList.remove('is-closed');
-    show(name);
-  }
-  function close() {
-    isOpen = false;
-    notch.classList.add('is-closed');
-    notch.classList.remove('is-tall');
-    chips.forEach((c) => c.setAttribute('aria-selected', 'false'));
-  }
 
-  // auto: home → … → converter, close for a breath, then from the top
   function tick() {
     clearTimeout(timer);
     if (!auto || !visible || d.hidden) return;
-    if (step < order.length) {
-      const name = order[step++];
-      if (!isOpen) open(name); else show(name);
-      // the bar under the chip restarts with each page
-      chipRow.classList.remove('is-auto'); void chipRow.offsetWidth; chipRow.classList.add('is-auto');
-      timer = setTimeout(tick, DWELL);
-    } else {
-      step = 0;
-      close();
-      timer = setTimeout(tick, 2200);
-    }
+    const name = order[step];
+    step = (step + 1) % order.length;
+    select(name);
+    const wait = name === 'idle' ? REST : DWELL;
+    chipRow.style.setProperty('--dwell', wait + 'ms');
+    chipRow.classList.remove('is-auto'); void chipRow.offsetWidth; chipRow.classList.add('is-auto'); // the bar under the chip starts over
+    timer = setTimeout(tick, wait);
   }
   function stopAuto() { auto = false; clearTimeout(timer); chipRow.classList.remove('is-auto'); }
 
   chips.forEach((c, i) => {
-    c.addEventListener('click', () => { stopAuto(); open(c.dataset.pg); });
+    c.tabIndex = i === 0 ? 0 : -1;
+    c.addEventListener('click', () => { stopAuto(); select(c.dataset.pg); });
     c.addEventListener('keydown', (e) => {
       const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!k) return;
       e.preventDefault();
       const n = chips[(i + k + chips.length) % chips.length];
-      n.focus(); stopAuto(); open(n.dataset.pg);
+      n.focus(); stopAuto(); select(n.dataset.pg);
     });
   });
-  chips.forEach((c, i) => { c.tabIndex = i === 0 ? 0 : -1; });
 
-  if (reduce) open('home');
-  else if (hasIO) {
+  if (reduce || !hasIO) select('home');
+  else {
+    select('idle');
+    step = 1;
     new IntersectionObserver((es) => {
+      const was = visible;
       visible = es[0].isIntersecting;
-      if (visible) timer = setTimeout(tick, isOpen || step ? 400 : 900);
-      else clearTimeout(timer);
+      if (visible === was) return; // (one loop only: the observer can call again without a change)
+      clearTimeout(timer);
+      if (visible) timer = setTimeout(tick, cur === 'idle' ? 2400 : 600);
     }, { threshold: .3 }).observe(notch);
-    d.addEventListener('visibilitychange', () => { if (d.hidden) clearTimeout(timer); else if (visible) timer = setTimeout(tick, 600); });
-  } else open('home');
+    d.addEventListener('visibilitychange', () => { clearTimeout(timer); if (!d.hidden && visible) timer = setTimeout(tick, 600); });
+  }
 
   /* ---------- reveal on scroll ---------- */
   const reveals = d.querySelectorAll('.reveal');
@@ -163,23 +168,30 @@
     reveals.forEach((el) => io.observe(el));
   }
 
-  /* ---------- swap a picture smoothly (decoded first, so it never flashes) ---------- */
-  const swap = (img, src, alt) => {
-    if (img.getAttribute('src') === src) return;
-    const next = new Image();
-    next.src = src;
-    img.classList.add('is-swapping');
-    const done = () => { img.src = src; if (alt) img.alt = alt; requestAnimationFrame(() => img.classList.remove('is-swapping')); };
-    (next.decode ? next.decode() : Promise.resolve()).then(() => setTimeout(done, 140), done);
-  };
+  /* ---------- crossfade: the new picture settles over the old one ---------- */
+  function fadeTo(stage, next) {
+    const now = stage.querySelector('img.on');
+    if (!next || next === now) return;
+    stage.querySelectorAll('img.was').forEach((x) => x.classList.remove('was'));
+    const go = () => {
+      if (now) { now.classList.remove('on'); now.classList.add('was'); setTimeout(() => now.classList.remove('was'), 560); }
+      next.classList.add('on');
+    };
+    if (next.complete && next.naturalWidth) go();
+    else (next.decode ? next.decode() : Promise.resolve()).then(go, go);
+  }
 
   /* ---------- themes: pick one, or watch them go by ---------- */
-  const themeShot = $('theme-shot');
+  const themeStage = $('theme-stage');
   const sws = [...d.querySelectorAll('.swatches [role=radio]')];
   let themeAuto = 0, chosen = false, themeOn = false;
   const setTheme = (btn) => {
     sws.forEach((b) => { const on = b === btn; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-    swap(themeShot, 'assets/shots/home-' + btn.dataset.theme + '.webp?v=4', 'The Home page in the ' + btn.textContent.trim() + ' theme');
+    const spare = themeStage.querySelector('img:not(.on)');
+    spare.src = 'assets/shots/theme-' + btn.dataset.theme + '.webp?v=6';
+    spare.alt = 'The Home page in the ' + btn.textContent.trim() + ' theme';
+    themeStage.querySelector('img.on').alt = '';
+    fadeTo(themeStage, spare);
   };
   const stopThemes = () => { clearInterval(themeAuto); themeAuto = 0; };
   const startThemes = () => {
@@ -187,7 +199,7 @@
     themeAuto = setInterval(() => {
       const i = sws.findIndex((b) => b.getAttribute('aria-checked') === 'true');
       setTheme(sws[(i + 1) % sws.length]);
-    }, 2400);
+    }, 2600);
   };
   sws.forEach((b, i) => {
     b.tabIndex = i === 0 ? 0 : -1;
@@ -200,25 +212,21 @@
       n.focus(); chosen = true; stopThemes(); setTheme(n);
     });
   });
-  if (themeShot && hasIO) {
-    new IntersectionObserver((es) => { themeOn = es[0].isIntersecting; if (themeOn) startThemes(); else stopThemes(); }, { threshold: .5 }).observe(themeShot);
+  if (themeStage && hasIO) {
+    new IntersectionObserver((es) => { themeOn = es[0].isIntersecting; if (themeOn) startThemes(); else stopThemes(); }, { threshold: .5 }).observe(themeStage);
     d.addEventListener('visibilitychange', () => { if (d.hidden) stopThemes(); else startThemes(); });
-    const warm = () => sws.forEach((b) => { const im = new Image(); im.src = 'assets/shots/home-' + b.dataset.theme + '.webp?v=4'; });
+    const warm = () => sws.forEach((b) => { const im = new Image(); im.src = 'assets/shots/theme-' + b.dataset.theme + '.webp?v=6'; });
     if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2500);
   }
 
-  /* ---------- settings tabs ---------- */
-  const winShot = $('win-shot');
-  const tabs = [...d.querySelectorAll('.tabs [role=tab]')];
-  const alts = {
-    general: 'General section: language, start with Windows, hide from screen sharing and more',
-    appearance: 'Appearance section: font, text sharpness, and the closed notch as a notch, capsule or line',
-    pages: 'Pages section: which pages show, and in what order',
-    sounds: 'Sounds section: interface, face and typing sounds, how loud each is, and the sound set',
-  };
+  /* ---------- settings: tabs over a stack of sections ---------- */
+  const winStage = $('win-shot');
+  const tabRow = d.querySelector('.tabs');
+  const tabs = [...tabRow.querySelectorAll('[role=tab]')];
   const setTab = (t) => {
     tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
-    swap(winShot, 'assets/shots/settings-' + t.dataset.set + '.webp?v=4', "Pixo's Settings window, " + alts[t.dataset.set]);
+    slideTo(tabRow, t);
+    fadeTo(winStage, winStage.querySelector('img[data-set="' + t.dataset.set + '"]'));
   };
   tabs.forEach((t, i) => {
     t.tabIndex = i === 0 ? 0 : -1;
@@ -231,4 +239,10 @@
       n.focus(); setTab(n);
     });
   });
+  slideTo(tabRow, tabs[0]);
+
+  // the highlights follow when the layout changes (fonts arriving, a resize)
+  const relayout = () => { slideTo(tabRow, tabs.find((x) => x.getAttribute('aria-selected') === 'true')); slideTo(chipRow, chips.find((x) => x.getAttribute('aria-selected') === 'true')); };
+  addEventListener('resize', relayout);
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(relayout);
 })();
