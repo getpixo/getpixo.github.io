@@ -3,6 +3,7 @@
   const d = document;
   const $ = (id) => d.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasIO = 'IntersectionObserver' in window;
 
   /* ---------- download links: always the latest release ---------- */
   const REPO = 'Prism99-collab/Pixo';
@@ -45,44 +46,121 @@
       .catch(() => { /* keep the releases/latest links */ });
   }
 
-  /* ---------- hero: scroll opens the notch ---------- */
-  const hero = $('hero');
-  if (hero && !reduce) {
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const r = hero.getBoundingClientRect();
-      const span = Math.max(1, r.height - innerHeight);
-      const p = Math.min(1, Math.max(0, -r.top / (span * .7)));
-      hero.style.setProperty('--p', p.toFixed(4));
-    };
-    const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-    addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', ask);
-    update();
+  /* ---------- nav: a quiet bar once the page moves ---------- */
+  const nav = d.querySelector('.nav');
+  const onScroll = () => nav.classList.toggle('is-stuck', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- the notch: opens, walks through its pages, closes, again ---------- */
+  const notch = $('notch');
+  const chips = [...d.querySelectorAll('.chips [role=tab]')];
+  const chipRow = d.querySelector('.chips');
+  const caption = $('caption');
+  const pgs = new Map([...d.querySelectorAll('.pg')].map((im) => [im.dataset.pg, im]));
+  const order = chips.map((c) => c.dataset.pg);
+  const says = {
+    home: 'The song, Wi-Fi, Bluetooth, volume and brightness at a glance',
+    music: 'The cover, the controls and the words in time with the song',
+    weather: 'Now, the next hours and the week ahead',
+    tools: 'A focus timer, snip, a colour picker and keep awake',
+    askai: 'Ask anything, or tell it what to do on your PC',
+    chat: 'A full chat that drops down from the top of your screen',
+    calls: 'Mute, camera and leave for Discord, Teams, Zoom and Meet',
+    toolbox: 'Drop a file. Shrink it, convert it, zip it, all on your PC',
+    converter: 'Units and currencies, even offline',
+  };
+  const DWELL = 3200;
+  chipRow.style.setProperty('--dwell', DWELL + 'ms');
+
+  let cur = null, isOpen = false, auto = !reduce, timer = 0, visible = false, step = 0;
+
+  function setCaption(name) {
+    caption.classList.add('is-out');
+    setTimeout(() => { caption.textContent = says[name] || ''; caption.classList.remove('is-out'); }, 180);
   }
+  function show(name) {
+    const from = order.indexOf(cur), to = order.indexOf(name);
+    const dir = from < 0 ? 0 : to > from ? 1 : -1;
+    pgs.forEach((im, key) => {
+      if (key === name) {
+        im.style.setProperty('--dx', (dir * 18) + 'px');
+        void im.offsetWidth; // start from the side it comes from
+        im.classList.add('on');
+      } else if (im.classList.contains('on')) {
+        im.style.setProperty('--dx', (-dir * 18) + 'px');
+        im.classList.remove('on');
+      }
+    });
+    notch.classList.toggle('is-tall', pgs.get(name).dataset.tall === '1');
+    chips.forEach((c) => {
+      const on = c.dataset.pg === name;
+      c.setAttribute('aria-selected', String(on));
+      c.tabIndex = on ? 0 : -1;
+    });
+    if (name !== cur) setCaption(name);
+    cur = name;
+  }
+  function open(name) {
+    isOpen = true;
+    notch.classList.remove('is-closed');
+    show(name);
+  }
+  function close() {
+    isOpen = false;
+    notch.classList.add('is-closed');
+    notch.classList.remove('is-tall');
+    chips.forEach((c) => c.setAttribute('aria-selected', 'false'));
+  }
+
+  // auto: home → … → converter, close for a breath, then from the top
+  function tick() {
+    clearTimeout(timer);
+    if (!auto || !visible || d.hidden) return;
+    if (step < order.length) {
+      const name = order[step++];
+      if (!isOpen) open(name); else show(name);
+      // the bar under the chip restarts with each page
+      chipRow.classList.remove('is-auto'); void chipRow.offsetWidth; chipRow.classList.add('is-auto');
+      timer = setTimeout(tick, DWELL);
+    } else {
+      step = 0;
+      close();
+      timer = setTimeout(tick, 2200);
+    }
+  }
+  function stopAuto() { auto = false; clearTimeout(timer); chipRow.classList.remove('is-auto'); }
+
+  chips.forEach((c, i) => {
+    c.addEventListener('click', () => { stopAuto(); open(c.dataset.pg); });
+    c.addEventListener('keydown', (e) => {
+      const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!k) return;
+      e.preventDefault();
+      const n = chips[(i + k + chips.length) % chips.length];
+      n.focus(); stopAuto(); open(n.dataset.pg);
+    });
+  });
+  chips.forEach((c, i) => { c.tabIndex = i === 0 ? 0 : -1; });
+
+  if (reduce) open('home');
+  else if (hasIO) {
+    new IntersectionObserver((es) => {
+      visible = es[0].isIntersecting;
+      if (visible) timer = setTimeout(tick, isOpen || step ? 400 : 900);
+      else clearTimeout(timer);
+    }, { threshold: .3 }).observe(notch);
+    d.addEventListener('visibilitychange', () => { if (d.hidden) clearTimeout(timer); else if (visible) timer = setTimeout(tick, 600); });
+  } else open('home');
 
   /* ---------- reveal on scroll ---------- */
   const reveals = d.querySelectorAll('.reveal');
-  if (reduce || !('IntersectionObserver' in window)) reveals.forEach((el) => el.classList.add('in'));
+  if (reduce || !hasIO) reveals.forEach((el) => el.classList.add('in'));
   else {
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -12% 0px' });
+    }), { rootMargin: '0px 0px -10% 0px' });
     reveals.forEach((el) => io.observe(el));
-  }
-
-  /* ---------- pages: the step in the middle of the screen picks the picture ---------- */
-  const steps = [...d.querySelectorAll('.step')];
-  const shots = [...d.querySelectorAll('.shot')];
-  const show = (name) => {
-    steps.forEach((s) => s.classList.toggle('is-on', s.dataset.shot === name));
-    shots.forEach((s) => s.classList.toggle('is-on', s.dataset.shot === name));
-  };
-  if (steps.length && 'IntersectionObserver' in window) {
-    const so = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(e.target.dataset.shot); }),
-      { rootMargin: '-45% 0px -45% 0px' });
-    steps.forEach((s) => so.observe(s));
   }
 
   /* ---------- swap a picture smoothly (decoded first, so it never flashes) ---------- */
@@ -92,43 +170,40 @@
     next.src = src;
     img.classList.add('is-swapping');
     const done = () => { img.src = src; if (alt) img.alt = alt; requestAnimationFrame(() => img.classList.remove('is-swapping')); };
-    (next.decode ? next.decode() : Promise.resolve()).then(() => setTimeout(done, 120), done);
+    (next.decode ? next.decode() : Promise.resolve()).then(() => setTimeout(done, 140), done);
   };
 
-  /* ---------- themes: click a look, or watch them go by ---------- */
+  /* ---------- themes: pick one, or watch them go by ---------- */
   const themeShot = $('theme-shot');
-  const sws = [...d.querySelectorAll('.sw')];
-  let auto = null, chosen = false, themeOn = false;
+  const sws = [...d.querySelectorAll('.swatches [role=radio]')];
+  let themeAuto = 0, chosen = false, themeOn = false;
   const setTheme = (btn) => {
-    sws.forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
-    swap(themeShot, 'assets/shots/home-' + btn.dataset.theme + '.webp', 'The Home page in the ' + btn.textContent.trim() + ' theme');
+    sws.forEach((b) => { const on = b === btn; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    swap(themeShot, 'assets/shots/home-' + btn.dataset.theme + '.webp?v=4', 'The Home page in the ' + btn.textContent.trim() + ' theme');
+  };
+  const stopThemes = () => { clearInterval(themeAuto); themeAuto = 0; };
+  const startThemes = () => {
+    if (themeAuto || chosen || reduce || d.hidden || !themeOn) return;
+    themeAuto = setInterval(() => {
+      const i = sws.findIndex((b) => b.getAttribute('aria-checked') === 'true');
+      setTheme(sws[(i + 1) % sws.length]);
+    }, 2400);
   };
   sws.forEach((b, i) => {
-    b.addEventListener('click', () => { chosen = true; stopAuto(); setTheme(b); });
+    b.tabIndex = i === 0 ? 0 : -1;
+    b.addEventListener('click', () => { chosen = true; stopThemes(); setTheme(b); });
     b.addEventListener('keydown', (e) => {
       const k = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
       if (!k) return;
       e.preventDefault();
       const n = sws[(i + k + sws.length) % sws.length];
-      n.focus(); chosen = true; stopAuto(); setTheme(n);
+      n.focus(); chosen = true; stopThemes(); setTheme(n);
     });
   });
-  sws.forEach((b) => { b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1; });
-  const observer = new MutationObserver(() => sws.forEach((b) => { b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1; }));
-  sws.forEach((b) => observer.observe(b, { attributes: true, attributeFilter: ['aria-checked'] }));
-  function stopAuto() { if (auto) { clearInterval(auto); auto = null; } }
-  function startAuto() {
-    if (auto || chosen || reduce || d.hidden || !themeOn) return;
-    auto = setInterval(() => {
-      const i = sws.findIndex((b) => b.getAttribute('aria-checked') === 'true');
-      setTheme(sws[(i + 1) % sws.length]);
-    }, 2600);
-  }
-  if (themeShot && 'IntersectionObserver' in window) {
-    new IntersectionObserver((es) => { themeOn = es[0].isIntersecting; if (themeOn) startAuto(); else stopAuto(); }, { threshold: .4 }).observe(themeShot);
-    d.addEventListener('visibilitychange', () => { if (d.hidden) stopAuto(); else startAuto(); });
-    // the next pictures, fetched while idle so the swaps are instant
-    const warm = () => sws.forEach((b) => { const im = new Image(); im.src = 'assets/shots/home-' + b.dataset.theme + '.webp'; });
+  if (themeShot && hasIO) {
+    new IntersectionObserver((es) => { themeOn = es[0].isIntersecting; if (themeOn) startThemes(); else stopThemes(); }, { threshold: .5 }).observe(themeShot);
+    d.addEventListener('visibilitychange', () => { if (d.hidden) stopThemes(); else startThemes(); });
+    const warm = () => sws.forEach((b) => { const im = new Image(); im.src = 'assets/shots/home-' + b.dataset.theme + '.webp?v=4'; });
     if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2500);
   }
 
@@ -143,7 +218,7 @@
   };
   const setTab = (t) => {
     tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
-    swap(winShot, 'assets/shots/settings-' + t.dataset.set + '.webp', "Pixo's Settings window, " + alts[t.dataset.set]);
+    swap(winShot, 'assets/shots/settings-' + t.dataset.set + '.webp?v=4', "Pixo's Settings window, " + alts[t.dataset.set]);
   };
   tabs.forEach((t, i) => {
     t.tabIndex = i === 0 ? 0 : -1;

@@ -6,154 +6,144 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Pixo, a notch for Windows</title>
-<meta name="description" content="Pixo is a free notch for Windows. Music, calls, timers and tools at the top of your screen, and every setting in your hands.">
-<meta name="theme-color" content="#050506">
+<meta name="description" content="Pixo is a free notch for Windows. Music, calls, timers, weather and an AI chat at the top of your screen, one hover away.">
+<meta name="theme-color" content="#08090d">
 <meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/shots/home-mono.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="preload" href="assets/shots/home-mono.webp?v=4" as="image" type="image/webp">
+<link rel="stylesheet" href="assets/site.css?v=4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pixo">
 <meta property="og:title" content="Pixo, a notch for Windows">
-<meta property="og:description" content="Music, calls, timers and tools at the top of your screen. Free, no account.">
+<meta property="og:description" content="Music, calls, timers, weather and an AI chat at the top of your screen. Free, no account.">
 <meta property="og:url" content="https://getpixo.github.io/">
 <meta property="og:image" content="https://getpixo.github.io/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Pixo logo and name on a dark background">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/app.js" defer></script>
+<script src="assets/app.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
-  <a class="brand" href="./" aria-label="Pixo, home"><img src="assets/favicon-32.png" width="20" height="20" alt="">Pixo</a>
-  <a class="btn btn-ghost" href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="x64" rel="noopener noreferrer">Download</a>
+  <div class="nav-in">
+    <a class="brand" href="./" aria-label="Pixo, home"><img src="assets/logo-128.png" width="22" height="22" alt="">Pixo</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#themes">Themes</a>
+      <a href="#settings">Settings</a>
+      <a href="https://github.com/Prism99-collab/Pixo" rel="noopener noreferrer">GitHub</a>
+    </nav>
+    <a class="btn btn-sm" href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="x64" rel="noopener noreferrer">Download</a>
+  </div>
 </header>
 
 <main id="main">
 
-  <!-- the screen's top edge: the closed notch, opening as you scroll -->
-  <section class="hero" id="hero" aria-labelledby="h-hero">
-    <div class="hero-stick">
-      <div class="edge" aria-hidden="true"></div>
-      <div class="morph" id="morph">
-        <img class="m-open" src="assets/shots/home-mono.webp" width="1320" height="816" alt="Pixo's control center on its Home page: the song playing, Wi-Fi, Bluetooth, focus, volume and brightness">
-        <img class="m-closed" src="assets/shots/closed-notch.webp" width="651" height="87" alt="" aria-hidden="true">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="hero-copy">
+      <p class="eyebrow rise d0"><span class="dot" aria-hidden="true"></span><span>v<span data-version>1.0.7</span> for Windows 10 and 11</span></p>
+      <h1 id="h-hero" class="rise d1">Your screen's top edge,<br> <span class="soft">put to work</span></h1>
+      <p class="lede rise d2">A free notch for Windows. Music, calls, timers, weather and an AI chat, one hover away.</p>
+      <div class="actions rise d3">
+        <a class="btn btn-primary" href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="x64" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.5 6.5 1.8v5.6H1zM7.5 1.7 15 .7v6.7H7.5zM1 8.6h5.5v5.6L1 13.5zM7.5 8.6H15v6.7l-7.5-1z"/></svg>Download for Windows</a>
+        <a class="btn btn-quiet" href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="arm64" rel="noopener noreferrer">ARM64</a>
       </div>
-      <div class="hero-copy">
-        <h1 id="h-hero">Your screen's top edge, <span class="soft">put to work</span></h1>
-        <p class="lede">A free notch for Windows. It grows when something happens and gets out of the way when nothing does.</p>
-        <div class="cta">
-          <a class="btn btn-primary" href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="x64" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.5 6.5 1.8v5.6H1zM7.5 1.7 15 .7v6.7H7.5zM1 8.6h5.5v5.6L1 13.5zM7.5 8.6H15v6.7l-7.5-1z"/></svg>Download for Windows</a>
-          <p class="meta">v<span data-version>1.0.7</span> · Windows 10 and 11 · <a href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="arm64" rel="noopener noreferrer">ARM64</a></p>
+    </div>
+
+    <!-- a screen, and the real notch living at its top edge -->
+    <div class="stage rise d4">
+      <div class="screen" id="screen">
+        <div class="wall" aria-hidden="true"></div>
+        <div class="notch is-closed" id="notch" role="img" aria-label="Pixo opening from the top of the screen and showing its pages">
+          <div class="shape" aria-hidden="true"></div>
+          <p class="screen-hint" aria-hidden="true">Hover the top edge, or press <kbd>Win</kbd><kbd>Alt</kbd><kbd>N</kbd></p>
+          <img class="closed" src="assets/shots/closed-notch.webp?v=4" width="651" height="87" alt="">
+          <img class="pg" data-pg="home" data-tall="0" src="assets/shots/home-mono.webp?v=4" width="1320" height="816" alt="">
+          <img class="pg" data-pg="music" data-tall="0" src="assets/shots/music.webp?v=4" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="weather" data-tall="0" src="assets/shots/weather.webp?v=4" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="tools" data-tall="0" src="assets/shots/tools.webp?v=4" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="askai" data-tall="0" src="assets/shots/askai.webp?v=4" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="chat" data-tall="1" src="assets/shots/chat.webp?v=4" width="1320" height="1557" alt="" decoding="async">
+          <img class="pg" data-pg="calls" data-tall="0" src="assets/shots/calls.webp?v=4" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="toolbox" data-tall="0" src="assets/shots/toolbox.webp?v=4" width="1320" height="816" alt="" decoding="async">
+          <img class="pg" data-pg="converter" data-tall="0" src="assets/shots/converter.webp?v=4" width="1320" height="816" alt="" decoding="async">
         </div>
       </div>
-      <p class="hint" aria-hidden="true">Scroll to open it</p>
-      <p class="opened">Hover the top of your screen, or press <kbd>Win</kbd> <kbd>Alt</kbd> <kbd>N</kbd></p>
+      <div class="chips" role="tablist" aria-label="Pages">
+        <button type="button" role="tab" data-pg="home" aria-selected="false">Home<i></i></button>
+        <button type="button" role="tab" data-pg="music" aria-selected="false">Music<i></i></button>
+        <button type="button" role="tab" data-pg="weather" aria-selected="false">Weather<i></i></button>
+        <button type="button" role="tab" data-pg="tools" aria-selected="false">Tools<i></i></button>
+        <button type="button" role="tab" data-pg="askai" aria-selected="false">Ask AI<i></i></button>
+        <button type="button" role="tab" data-pg="chat" aria-selected="false">AI chat<i></i></button>
+        <button type="button" role="tab" data-pg="calls" aria-selected="false">Calls<i></i></button>
+        <button type="button" role="tab" data-pg="toolbox" aria-selected="false">Toolbox<i></i></button>
+        <button type="button" role="tab" data-pg="converter" aria-selected="false">Converter<i></i></button>
+      </div>
+      <p class="caption" id="caption" aria-live="polite">The song, Wi-Fi, Bluetooth, volume and brightness at a glance</p>
     </div>
   </section>
 
-  <!-- the pages, one at a time -->
-  <section class="pages" id="pages" aria-labelledby="h-pages">
-    <div class="pages-head reveal">
-      <h2 id="h-pages">One swipe, another page</h2>
-      <p>Pick the ones you want. Hide the rest.</p>
-    </div>
-    <div class="pages-grid">
-      <ol class="steps" id="steps">
-        <li class="step is-on" data-shot="home"><h3>Home</h3><p>The song, Wi-Fi, Bluetooth, volume and brightness in one glance.</p></li>
-        <li class="step" data-shot="music"><h3>Music</h3><p>The cover, the controls and the words in time with the song.</p></li>
-        <li class="step" data-shot="tools"><h3>Tools</h3><p>A focus timer, snip, a colour picker and keep awake.</p></li>
-        <li class="step" data-shot="toolbox"><h3>Toolbox</h3><p>Drop a file. Shrink it, convert it, zip it, all on your PC.</p></li>
-        <li class="step" data-shot="calls"><h3>Calls</h3><p>Mute, camera and leave for Discord, Teams, Zoom and Meet.</p></li>
-        <li class="step" data-shot="weather"><h3>Weather</h3><p>Now, the next hours and the week ahead.</p></li>
-        <li class="step" data-shot="askai"><h3>Ask AI</h3><p>Ask anything, or tell it what to do on your PC.</p></li>
-        <li class="step" data-shot="chat"><h3>AI chat</h3><p>A full chat that drops down from the top of your screen.</p></li>
-        <li class="step" data-shot="converter"><h3>Converter</h3><p>Units and currencies, even offline.</p></li>
-      </ol>
-      <div class="frame" aria-hidden="true">
-        <div class="frame-stick">
-          <img class="shot is-on" data-shot="home" src="assets/shots/home-mono.webp" width="1320" height="816" alt="" loading="lazy">
-          <img class="shot" data-shot="music" src="assets/shots/music.webp" width="1320" height="816" alt="" loading="lazy">
-          <img class="shot" data-shot="tools" src="assets/shots/tools.webp" width="1320" height="816" alt="" loading="lazy">
-          <img class="shot" data-shot="toolbox" src="assets/shots/toolbox.webp" width="1320" height="816" alt="" loading="lazy">
-          <img class="shot" data-shot="calls" src="assets/shots/calls.webp" width="1320" height="816" alt="" loading="lazy">
-          <img class="shot" data-shot="weather" src="assets/shots/weather.webp" width="1320" height="816" alt="" loading="lazy">
-          <img class="shot" data-shot="askai" src="assets/shots/askai.webp" width="1320" height="816" alt="" loading="lazy">
-          <img class="shot shot-tall" data-shot="chat" src="assets/shots/chat.webp" width="1320" height="1557" alt="" loading="lazy">
-          <img class="shot" data-shot="converter" src="assets/shots/converter.webp" width="1320" height="816" alt="" loading="lazy">
-        </div>
+  <section class="looks" id="themes" aria-labelledby="h-themes">
+    <div class="looks-copy reveal">
+      <h2 id="h-themes">Nine looks</h2>
+      <p class="sub">From plain black to neon and coffee. One click, and the whole notch changes with it.</p>
+      <div class="swatches" role="radiogroup" aria-label="Theme">
+        <button type="button" role="radio" aria-checked="true" data-theme="mono">Mono</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="original">Original</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="minimal">Minimal</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="neon">Neon</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="liquid">Prism</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="crystal">Crystal</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="abyss">Abyss</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="g6">Dusk</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="coffee">Coffee</button>
       </div>
     </div>
-  </section>
-
-  <!-- themes -->
-  <section class="themes" id="themes" aria-labelledby="h-themes">
-    <div class="center reveal">
-      <h2 id="h-themes">Nine looks. Pick yours.</h2>
-    </div>
-    <div class="theme-stage reveal">
-      <img id="theme-shot" src="assets/shots/home-mono.webp" width="1320" height="816" alt="The Home page in the Mono theme" loading="lazy">
-    </div>
-    <div class="swatches reveal" role="radiogroup" aria-label="Theme">
-      <button type="button" role="radio" aria-checked="true" data-theme="mono" class="sw sw-mono"><span>Mono</span></button>
-      <button type="button" role="radio" aria-checked="false" data-theme="original" class="sw sw-original"><span>Original</span></button>
-      <button type="button" role="radio" aria-checked="false" data-theme="minimal" class="sw sw-minimal"><span>Minimal</span></button>
-      <button type="button" role="radio" aria-checked="false" data-theme="neon" class="sw sw-neon"><span>Neon</span></button>
-      <button type="button" role="radio" aria-checked="false" data-theme="liquid" class="sw sw-liquid"><span>Prism</span></button>
-      <button type="button" role="radio" aria-checked="false" data-theme="crystal" class="sw sw-crystal"><span>Crystal</span></button>
-      <button type="button" role="radio" aria-checked="false" data-theme="abyss" class="sw sw-abyss"><span>Abyss</span></button>
-      <button type="button" role="radio" aria-checked="false" data-theme="g6" class="sw sw-g6"><span>Dusk</span></button>
-      <button type="button" role="radio" aria-checked="false" data-theme="coffee" class="sw sw-coffee"><span>Coffee</span></button>
+    <div class="looks-art reveal">
+      <img id="theme-shot" src="assets/shots/home-mono.webp?v=4" width="1320" height="816" alt="The Home page in the Mono theme" loading="lazy">
     </div>
   </section>
 
-  <!-- settings -->
-  <section class="settings" id="settings" aria-labelledby="h-settings">
+  <section class="prefs" id="settings" aria-labelledby="h-settings">
     <div class="center reveal">
       <h2 id="h-settings">Every switch is yours</h2>
-      <p>230 settings, from the notch's shape to a single beep. No account, no locked corners.</p>
+      <p class="sub">From the notch's shape to a single beep. No account, nothing locked.</p>
     </div>
-    <div class="window reveal" id="win">
+    <div class="win reveal">
       <div class="tabs" role="tablist" aria-label="Settings sections">
         <button type="button" role="tab" aria-selected="true" aria-controls="win-shot" data-set="general">General</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="win-shot" data-set="appearance">Appearance</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="win-shot" data-set="pages">Pages</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="win-shot" data-set="sounds">Sounds</button>
       </div>
-      <img id="win-shot" role="tabpanel" src="assets/shots/settings-general.webp" width="1410" height="990" alt="Pixo's Settings window, General section: language, start with Windows, hide from screen sharing and more" loading="lazy">
+      <img id="win-shot" role="tabpanel" src="assets/shots/settings-general.webp?v=4" width="1410" height="990" alt="Pixo's Settings window, General section: language, start with Windows, hide from screen sharing and more" loading="lazy">
     </div>
-  </section>
-
-  <!-- privacy -->
-  <section class="trust" aria-label="Privacy">
-    <ul class="reveal">
-      <li><strong>No account</strong><span>Install it and it works.</span></li>
-      <li><strong>No ads, no tracking</strong><span>Nothing about you leaves your PC.</span></li>
-      <li><strong>Out of screen shares</strong><span>Hide it from calls and recordings, if you like.</span></li>
+    <ul class="facts reveal" aria-label="Privacy">
+      <li><strong>No account</strong>Install it and it works</li>
+      <li><strong>No ads, no tracking</strong>Nothing about you leaves your PC</li>
+      <li><strong>Out of screen shares</strong>Hidden from calls and recordings, if you like</li>
     </ul>
   </section>
 
-  <!-- download -->
-  <section class="final" aria-labelledby="h-final">
-    <img class="final-notch reveal" src="assets/shots/closed-notch.webp" width="651" height="87" alt="" loading="lazy">
-    <h2 id="h-final" class="reveal">Give it a try</h2>
-    <div class="cta reveal">
+  <section class="end" aria-labelledby="h-end">
+    <img class="end-notch reveal" src="assets/shots/closed-notch.webp?v=4" width="651" height="87" alt="" loading="lazy">
+    <h2 id="h-end" class="reveal">Try it on your screen</h2>
+    <div class="actions reveal">
       <a class="btn btn-primary" href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="x64" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.5 6.5 1.8v5.6H1zM7.5 1.7 15 .7v6.7H7.5zM1 8.6h5.5v5.6L1 13.5zM7.5 8.6H15v6.7l-7.5-1z"/></svg>Download for Windows</a>
-      <p class="meta">Free · v<span data-version>1.0.7</span> · <a href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="arm64" rel="noopener noreferrer">ARM64</a> · <a href="https://github.com/Prism99-collab/Pixo/releases" rel="noopener noreferrer">All versions</a></p>
-      <p class="note">Windows may ask first, since Pixo isn't signed yet: More info, then Run anyway.</p>
     </div>
+    <p class="note reveal">Free · v<span data-version>1.0.7</span> · Windows may ask first since Pixo isn't signed yet: More info, then Run anyway</p>
   </section>
 </main>
 
 <footer class="foot">
   <span>Made by Prism</span>
   <nav aria-label="Links">
-    <a href="https://github.com/Prism99-collab/Pixo" rel="noopener noreferrer">GitHub</a>
+    <a href="https://github.com/Prism99-collab/Pixo/releases" rel="noopener noreferrer">All versions</a>
     <a href="https://github.com/Prism99-collab/Pixo/blob/main/PRIVACY.md" rel="noopener noreferrer">Privacy</a>
     <a href="https://github.com/Prism99-collab/Pixo/blob/main/LICENSE" rel="noopener noreferrer">License</a>
     <a href="https://github.com/Prism99-collab/Pixo/issues" rel="noopener noreferrer">Report a problem</a>
