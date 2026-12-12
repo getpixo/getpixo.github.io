@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/shots/home-mono.webp?v=6" as="image" type="image/webp">
-<link rel="stylesheet" href="assets/site.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=10">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pixo">
 <meta property="og:title" content="Pixo, a notch for Windows">
@@ -24,21 +24,21 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Pixo logo and name on a dark background">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/app.js?v=9" defer></script>
+<script src="assets/app.js?v=10" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="./" aria-label="Pixo, home"><img src="assets/logo-128.png" width="22" height="22" alt="">Pixo</a>
+    <a class="brand" href="#main" aria-label="Pixo, home"><img src="assets/logo-128.png" width="22" height="22" alt="">Pixo</a>
     <button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu">☰</button>
     <nav id="links" class="nav-links" aria-label="Sections">
       <a href="#demo">Features</a>
       <a href="#themes">Themes</a>
       <a href="#settings">Customize</a>
       <a href="#faq">FAQ</a>
-      <a href="https://github.com/Prism99-collab/Pixo" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://github.com/Prism99-collab/Pixo" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </nav>
     <a class="btn btn-sm" href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="x64" rel="noopener noreferrer">Download <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m-6-6 6 6 6-6M4 16v5h16v-5"/></svg></a>
   </div>
@@ -48,7 +48,7 @@
 
   <section class="hero" aria-labelledby="h-hero">
     <div class="hero-copy">
-      <a class="release" href="https://github.com/Prism99-collab/Pixo/releases/latest"><span class="dot"></span> Pixo v<span data-version>1.0.7</span><span class="divider"></span>What’s new <span class="arrow">›</span></a>
+      <a class="release" aria-haspopup="dialog" aria-controls="notes" href="https://github.com/Prism99-collab/Pixo/releases/latest"><span class="dot"></span> Pixo v<span data-version>1.0.7</span><span class="divider"></span>What’s new <span class="arrow">›</span></a>
       <h1 id="h-hero">The notch for <em>Windows.</em></h1>
       <p class="lede">Control music, manage calls, and launch tools from the top of your screen. Just hover to open Pixo.</p>
       <div class="actions">
@@ -177,10 +177,10 @@
 
   <section id="faq">
     <h2>Quick <em>answers.</em></h2>
-    <details><summary>How do I open Pixo?</summary>Move your pointer to the top edge of your display, press <kbd>Win + Alt + N</kbd>, or click the Pixo icon in the system tray.</details>
-    <details><summary>Will it cover my games or videos?</summary>Pixo hides in games and full-screen apps. When you maximize a window, the notch gets slimmer.</details>
-    <details><summary>Which installer should I download?</summary>Use the main download for Intel and AMD PCs. Choose ARM64 for Windows on Arm devices such as Snapdragon laptops.</details>
-    <details><summary>Why might Windows show a warning?</summary>The installer isn’t code-signed yet. Check the download against SHA256SUMS.txt on the <a href="https://github.com/Prism99-collab/Pixo/releases/latest">official release page</a> before installing.</details>
+    <details><summary><span>How do I open Pixo?</span></summary>Move your pointer to the top edge of your display, press <kbd>Win + Alt + N</kbd>, or click the Pixo icon in the system tray.</details>
+    <details><summary><span>Will it cover my games or videos?</span></summary>Pixo hides in games and full-screen apps. When you maximize a window, the notch gets slimmer.</details>
+    <details><summary><span>Which installer should I download?</span></summary>Use the main download for Intel and AMD PCs. Choose ARM64 for Windows on Arm devices such as Snapdragon laptops.</details>
+    <details><summary><span>Why might Windows show a warning?</span></summary>The installer isn’t code-signed yet. Check the download against SHA256SUMS.txt on the <a href="https://github.com/Prism99-collab/Pixo/releases/latest">official release page</a> before installing.</details>
   </section>
   <section class="end" id="download" aria-labelledby="h-end">
     <img class="end-notch" src="assets/shots/closed-notch.webp?v=6" width="651" height="87" alt="" loading="lazy">
@@ -193,6 +193,18 @@
   </section>
 </main>
 
+<dialog id="notes" aria-labelledby="notes-title">
+  <div>
+    <button aria-label="Close release notes">×</button>
+    <img src="assets/logo-128.png" width="42" height="42" alt="">
+    <h2 id="notes-title">Pixo <em>v<span data-version>1.0.7</span></em></h2>
+    <div id="changes">
+      <p><strong>Private Wi-Fi names</strong>Home, search and connection alerts hide your network name by default. You can turn it back on in Settings → General.</p>
+      <p><strong>Hidden network address</strong>The Hardware page keeps your PC’s address hidden on hover. Click the network row to copy it.</p>
+    </div>
+    <a href="https://github.com/Prism99-collab/Pixo/releases/latest" target="_blank" rel="noopener noreferrer">Full release notes on GitHub ↗</a>
+  </div>
+</dialog>
 <footer class="foot">
   <span>Made by Prism</span>
   <nav aria-label="Links">

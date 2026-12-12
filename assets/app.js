@@ -2,7 +2,6 @@
   'use strict';
   const d = document;
   const $ = (id) => d.getElementById(id);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- download links: always the latest release ---------- */
   const REPO = 'Prism99-collab/Pixo';
@@ -13,6 +12,9 @@
 
   function applyRelease(r) {
     if (!r) return;
+    if (okTag(r.tag) && r.tag !== 'v1.0.7') {
+      $('changes').textContent = r.notes || 'See the full release notes on GitHub.';
+    }
     if (okUrl(r.x64))
       d.querySelectorAll('[data-dl="x64"]').forEach((a) => {
         a.href = r.x64;
@@ -35,6 +37,7 @@
     };
     return {
       tag: okTag(json && json.tag_name) ? json.tag_name : null,
+      notes: typeof json.body === 'string' ? json.body.slice(0, 1500) : '',
       x64: find(/^Pixo-Setup-[\d.]+-x64\.exe$/),
       arm: find(/^Pixo-Setup-[\d.]+-arm64\.exe$/),
     };
@@ -67,28 +70,119 @@
       });
   }
 
-  /* ---------- nav: a quiet bar once the page moves ---------- */
   const nav = d.querySelector('.nav');
-  const onScroll = () => {
-    nav.classList.toggle('is-stuck', scrollY > 8);
-    const distance = d.documentElement.scrollHeight - innerHeight;
-    nav.style.setProperty('--read', Math.min(1, Math.max(0, scrollY / Math.max(1, distance))));
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const sections = links.map((a) => $(a.hash.slice(1)));
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const notes = $('notes');
+  const badge = d.querySelector('.release');
+  badge.onclick = (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || !notes.showModal) return;
+    event.preventDefault();
+    notes.showModal();
   };
-  if ('ResizeObserver' in window) new ResizeObserver(onScroll).observe(d.body);
-  if ('IntersectionObserver' in window && !reduce) {
-    const reveal = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('enter');
-        reveal.unobserve(entry.target);
-      }
-    });
-    d.querySelectorAll('.looks-copy,.looks-art,.prefs .center,.win,.facts,#faq,.end').forEach((el) =>
-      reveal.observe(el),
-    );
+  notes.querySelector('button').onclick = () => notes.close();
+  notes.onclick = (event) => {
+    if (event.target === notes) notes.close();
+  };
+
+  // Each animation follows viewport travel in either direction.
+  // Measure stable parents, and leave every interactive hit area in place.
+  const tracks = [];
+  function track(anchor, target, from, start = 1, end = 0.55) {
+    const el = d.querySelector(target);
+    const effect = el.animate([from, { transform: 'none', opacity: 1 }], { duration: 1000, fill: 'both' });
+    effect.pause();
+    tracks.push({ anchor: d.querySelector(anchor), effect, start, end });
   }
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  function buildMotion() {
+    for (const t of tracks) t.effect.cancel();
+    tracks.length = 0;
+    if (motion.matches || !Element.prototype.animate) return;
+    track('#themes', '.looks-copy h2', { transform: 'translateX(-12%) rotate(-3deg)', opacity: 0.1 });
+    track('#themes', '.looks-copy .sub', { transform: 'translateX(-12%)', opacity: 0.15 }, 0.92, 0.45);
+    track(
+      '#themes',
+      '.looks-art',
+      { transform: 'perspective(1100px) translateY(70px) rotateY(-24deg) scale(.81)', opacity: 0.24 },
+      1,
+      0.38,
+    );
+    track('#settings', '#h-settings', { transform: 'translateY(50px) scale(.78)', opacity: 0.12 });
+    track(
+      '.win',
+      '#win-shot',
+      { transform: 'perspective(1350px) rotateX(26deg) translateY(65px) scale(.78)', opacity: 0.25 },
+      0.94,
+      0.14,
+    );
+    d.querySelectorAll('.facts li').forEach((el, i) =>
+      track(
+        '.facts',
+        '.facts li:nth-child(' + (i + 1) + ')',
+        { transform: 'translateY(65px)', opacity: 0.1 },
+        1 - i * 0.06,
+        0.68 - i * 0.06,
+      ),
+    );
+    track('#faq', '#faq h2', { transform: 'translateY(48px) scale(.83)', opacity: 0.15 });
+    d.querySelectorAll('#faq details').forEach((row, i) =>
+      track(
+        '#faq details:nth-of-type(' + (i + 1) + ')',
+        '#faq details:nth-of-type(' + (i + 1) + ') summary span',
+        { transform: 'translateX(32px)', opacity: 0.15 },
+        1,
+        0.74,
+      ),
+    );
+    track('#download', '.end-notch', { transform: 'translateY(44px) scale(.42)', opacity: 0.2 }, 1, 0.76);
+    track('#download', '#h-end', { transform: 'translateY(55px) scale(.8)', opacity: 0.16 }, 0.96, 0.64);
+  }
+  let pending = 0;
+  const clamp = (n) => Math.max(0, Math.min(1, n));
+  function updateView() {
+    pending = 0;
+    const vh = innerHeight;
+    const tops = sections.map((section) => section.getBoundingClientRect().top);
+    const remaining = Math.max(0, d.documentElement.scrollHeight - vh - scrollY);
+    const progress = tracks.map(({ anchor, start, end }) => {
+      const top = Math.min(anchor.getBoundingClientRect().top, remaining + end * vh);
+      const p = clamp((start - top / vh) / (start - end));
+      return 1000 * p * p * (3 - 2 * p);
+    });
+    const distance = d.documentElement.scrollHeight - vh;
+    let active = -1;
+    tops.forEach((top, i) => {
+      if (top <= Math.max(100, vh * 0.32)) active = i;
+    });
+    links.forEach((link, i) => {
+      if (i === active) {
+        if (!link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
+      } else link.removeAttribute('aria-current');
+    });
+    nav.classList.toggle('is-stuck', scrollY > 8);
+    nav.style.setProperty('--read', clamp(scrollY / Math.max(1, distance)));
+    tracks.forEach(({ effect }, i) => {
+      if (effect.currentTime !== progress[i]) effect.currentTime = progress[i];
+    });
+    if (!motion.matches) {
+      const open = clamp((tops[0] - vh * 0.13) / (vh * 0.65));
+      d.querySelector('.frame').style.setProperty('--hinge', open * 16 + 'deg');
+      d.querySelector('.hero').style.setProperty('--drift', Math.min(140, scrollY * 0.22) + 'px');
+    }
+  }
+  function queueView() {
+    if (!pending) pending = requestAnimationFrame(updateView);
+  }
+  buildMotion();
+  motion.addEventListener('change', () => {
+    buildMotion();
+    queueView();
+  });
+  addEventListener('scroll', queueView, { passive: true });
+  addEventListener('resize', queueView);
+  if ('ResizeObserver' in window) new ResizeObserver(queueView).observe(d.body);
+  queueView();
 
   const notch = $('notch');
   const chips = [...d.querySelectorAll('.chips [role=tab]')];
@@ -262,7 +356,7 @@
   d.querySelector('.chips').addEventListener('keydown', stop);
   tour.onclick = () => {
     if (timer) return stop();
-    scene.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'center' });
+    scene.scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth', block: 'center' });
     tour.querySelector('span').textContent = 'Pause demo';
     pause.hidden = false;
     show(0);
@@ -317,7 +411,7 @@
     frame =
       Math.abs(pitch - targetPitch) + Math.abs(yaw - targetYaw) > 0.015 ? requestAnimationFrame(render) : 0;
   }
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
   function tilt(x, y) {
     if (motion.matches) return;
     targetPitch = x;
