@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/shots/home-mono.webp?v=6" as="image" type="image/webp">
-<link rel="stylesheet" href="assets/site.css?v=10">
+<link rel="preload" href="assets/shots/home-mono.webp?v=13" as="image" type="image/webp">
+<link rel="stylesheet" href="assets/site.css?v=13">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pixo">
 <meta property="og:title" content="Pixo, a notch for Windows">
@@ -24,7 +24,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Pixo logo and name on a dark background">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/app.js?v=12" defer></script>
+<script src="assets/app.js?v=13" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -63,16 +63,16 @@
           <div class="frame">
             <div class="screen">
               <button class="notch" id="notch" aria-label="Show next Pixo feature">
-                <img class="closed" src="assets/shots/closed-notch.webp?v=6" width="651" height="87" alt="">
-                <img class="pg on" data-pg="home" data-tall="0" src="assets/shots/home-mono.webp?v=6" width="1320" height="816" alt="">
-                <img class="pg" data-pg="music" data-tall="0" src="assets/shots/music.webp?v=6" width="1320" height="816" alt="" decoding="async">
-                <img class="pg" data-pg="weather" data-tall="0" src="assets/shots/weather.webp?v=6" width="1320" height="816" alt="" decoding="async">
-                <img class="pg" data-pg="tools" data-tall="0" src="assets/shots/tools.webp?v=6" width="1320" height="816" alt="" decoding="async">
-                <img class="pg" data-pg="askai" data-tall="0" src="assets/shots/askai.webp?v=6" width="1320" height="816" alt="" decoding="async">
-                <img class="pg" data-pg="chat" data-tall="1" src="assets/shots/chat.webp?v=6" width="1320" height="1557" alt="" decoding="async">
-                <img class="pg" data-pg="calls" data-tall="0" src="assets/shots/calls.webp?v=6" width="1320" height="816" alt="" decoding="async">
-                <img class="pg" data-pg="toolbox" data-tall="0" src="assets/shots/toolbox.webp?v=6" width="1320" height="816" alt="" decoding="async">
-                <img class="pg" data-pg="converter" data-tall="0" src="assets/shots/converter.webp?v=6" width="1320" height="816" alt="" decoding="async">
+                <img class="closed" src="assets/shots/closed-notch.webp?v=13" width="1085" height="145" alt="">
+                <img class="pg on" data-pg="home" src="assets/shots/home-mono.webp?v=13" width="2200" height="1360" alt="">
+                <img class="pg" data-pg="music" src="assets/shots/music.webp?v=13" width="2200" height="1360" alt="" decoding="async">
+                <img class="pg" data-pg="weather" src="assets/shots/weather.webp?v=13" width="2200" height="1360" alt="" decoding="async">
+                <img class="pg" data-pg="tools" src="assets/shots/tools.webp?v=13" width="2200" height="1360" alt="" decoding="async">
+                <img class="pg" data-pg="colors" src="assets/shots/colors.webp?v=13" width="2200" height="1360" alt="" decoding="async">
+                <img class="pg" data-pg="chat" src="assets/shots/chat.webp?v=13" width="2200" height="1360" alt="" decoding="async">
+                <img class="pg" data-pg="calls" src="assets/shots/calls.webp?v=13" width="2200" height="1360" alt="" decoding="async">
+                <img class="pg" data-pg="toolbox" src="assets/shots/toolbox.webp?v=13" width="2200" height="1360" alt="" decoding="async">
+                <img class="pg" data-pg="converter" src="assets/shots/converter.webp?v=13" width="2200" height="1360" alt="" decoding="async">
               </button>
               <div class="hint" aria-hidden="true"><svg viewBox="0 0 96 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M93 8C76 44 37 44 48 21C59 3 74 53 5 35M18 26 4 35l10 13"/></svg><span>Click to explore</span></div>
               <button class="desktop-icon" data-page="home" aria-label="Open Pixo"><img src="assets/logo-128.png" alt="">Pixo</button>
@@ -91,7 +91,7 @@
                 <button data-page="home" title="Pixo"><img src="assets/logo-128.png" alt="Pixo"></button>
                 <button class="tray" title="Quick settings" data-page="home">
                   <svg viewBox="0 0 92 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2 12 5-5 5 5M22 7q8-7 16 0M25 10q5-5 10 0M28 13q2-2 4 0M30 16h.1M46 8h3l5-5v14l-5-5h-3Zm11-1q3 3 0 6m3-9q6 6 0 12"/><rect x="71" y="5" width="17" height="10" rx="2"/><path d="M90 9v2"/><path fill="currentColor" stroke="none" d="M73 7h12v6H73z"/></svg>
-                  <span>10:51 AM<br>12/10/2026</span>
+                  <span>10:51 AM<br>12/12/2026</span>
                 </button>
               </div>
               <div id="launcher" hidden>
@@ -116,13 +116,14 @@
         <button type="button" role="tab" data-pg="music" aria-selected="false">Music</button>
         <button type="button" role="tab" data-pg="weather" aria-selected="false">Weather</button>
         <button type="button" role="tab" data-pg="tools" aria-selected="false">Tools</button>
-        <button type="button" role="tab" data-pg="askai" aria-selected="false">Ask AI</button>
+        <button type="button" role="tab" data-pg="colors" aria-selected="false">Colors</button>
         <button type="button" role="tab" data-pg="chat" aria-selected="false">AI chat</button>
         <button type="button" role="tab" data-pg="calls" aria-selected="false">Calls</button>
         <button type="button" role="tab" data-pg="toolbox" aria-selected="false">Toolbox</button>
         <button type="button" role="tab" data-pg="converter" aria-selected="false">Converter</button>
       </div>
       <p class="caption" id="caption" aria-live="polite">The song, Wi-Fi, Bluetooth, volume and brightness at a glance</p>
+      <button type="button" class="enlarge" data-enlarge="demo" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>View larger</button>
     </div>
   </section>
 
@@ -142,11 +143,12 @@
         <button type="button" role="radio" aria-checked="false" data-theme="coffee">Coffee</button>
       </div>
     </div>
-    <div class="looks-art">
-      <div class="xfade" id="theme-stage">
-        <img class="on" src="assets/shots/theme-mono.webp?v=6" width="1320" height="816" alt="The Home page in the Mono theme" loading="lazy">
-      </div>
-    </div>
+    <button type="button" class="looks-art" data-enlarge="themes" aria-label="Enlarge theme preview" aria-haspopup="dialog">
+      <span class="xfade" id="theme-stage">
+        <img class="on" src="assets/shots/theme-mono.webp?v=13" width="2200" height="1360" alt="The Home page in the Mono theme" loading="lazy">
+      </span>
+      <span class="expand-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></span>
+    </button>
   </section>
 
   <section class="prefs" id="settings" aria-labelledby="h-settings">
@@ -162,11 +164,12 @@
         <button type="button" role="tab" aria-selected="false" aria-controls="win-shot" data-set="sounds">Sounds</button>
       </div>
       <div class="xfade win-stage" id="win-shot" role="tabpanel">
-        <img class="on" data-set="general" src="assets/shots/settings-general.webp?v=6" width="2820" height="1980" alt="Pixo's Settings window, General section: language, start with Windows, hide from screen sharing and more" loading="lazy">
-        <img data-set="appearance" src="assets/shots/settings-appearance.webp?v=6" width="2820" height="1980" alt="Pixo's Settings window, Appearance section: font, text sharpness, and the closed notch as a notch, capsule or line" loading="lazy">
-        <img data-set="pages" src="assets/shots/settings-pages.webp?v=6" width="2820" height="1980" alt="Pixo's Settings window, Pages section: which pages show, and in what order" loading="lazy">
-        <img data-set="sounds" src="assets/shots/settings-sounds.webp?v=6" width="2820" height="1980" alt="Pixo's Settings window, Sounds section: interface, face and typing sounds, how loud each is, and the sound set" loading="lazy">
+        <img class="on" data-set="general" src="assets/shots/settings-general.webp?v=13" width="2820" height="1980" alt="Pixo's Settings window, General section: language, start with Windows, hide from screen sharing and more" loading="lazy">
+        <img data-set="appearance" src="assets/shots/settings-appearance.webp?v=13" width="2820" height="1980" alt="Pixo's Settings window, Appearance section: font, text sharpness, and the closed notch as a notch, capsule or line" loading="lazy">
+        <img data-set="pages" src="assets/shots/settings-pages.webp?v=13" width="2820" height="1980" alt="Pixo's Settings window, Pages section: which pages show, and in what order" loading="lazy">
+        <img data-set="sounds" src="assets/shots/settings-sounds.webp?v=13" width="2820" height="1980" alt="Pixo's Settings window, Sounds section: interface, face and typing sounds, how loud each is, and the sound set" loading="lazy">
       </div>
+      <button class="enlarge" data-enlarge="settings" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>View larger</button>
     </div>
     <ul class="facts" aria-label="Privacy">
       <li><strong>No account</strong>Install it and it works</li>
@@ -183,7 +186,7 @@
     <details><summary><span>Why might Windows show a warning?</span></summary>The installer isn’t code-signed yet. Check the download against SHA256SUMS.txt on the <a href="https://github.com/Prism99-collab/Pixo/releases/latest">official release page</a> before installing.</details>
   </section>
   <section class="end" id="download" aria-labelledby="h-end">
-    <img class="end-notch" src="assets/shots/closed-notch.webp?v=6" width="651" height="87" alt="" loading="lazy">
+    <img class="end-notch" src="assets/shots/closed-notch.webp?v=13" width="1085" height="145" alt="" loading="lazy">
     <h2 id="h-end">Put Pixo on <em>your screen.</em></h2>
     <div class="actions">
       <a class="btn btn-primary" href="https://github.com/Prism99-collab/Pixo/releases/latest" data-dl="x64" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.5 6.5 1.8v5.6H1zM7.5 1.7 15 .7v6.7H7.5zM1 8.6h5.5v5.6L1 13.5zM7.5 8.6H15v6.7l-7.5-1z"/></svg>Download for Windows</a>
@@ -192,6 +195,16 @@
     <p class="compat">Free · <span data-version>Latest release</span> · Windows 10 &amp; 11</p>
   </section>
 </main>
+
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-bar">
+    <button id="previous-shot" aria-label="Previous screenshot">←</button>
+    <strong id="viewer-title" aria-live="polite"></strong>
+    <button id="next-shot" aria-label="Next screenshot">→</button>
+    <button id="close-shot" aria-label="Close preview">×</button>
+  </div>
+  <div class="zoom"><img alt="" role="button" tabindex="0" aria-label="Toggle actual size" aria-pressed="false"></div>
+</dialog>
 
 <dialog id="notes" aria-labelledby="notes-title">
   <div>

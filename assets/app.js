@@ -190,7 +190,12 @@
     nav.classList.toggle('is-stuck', scrollY > 8);
     nav.style.setProperty('--read', clamp(scrollY / Math.max(1, distance)));
     tracks.forEach(({ effect }, i) => {
-      if (effect.currentTime !== progress[i]) effect.currentTime = progress[i];
+      // Let the browser rasterize settled text and screenshots at native resolution.
+      if (progress[i] >= 1000) {
+        if (effect.currentTime !== null) effect.cancel();
+      } else if (effect.currentTime !== progress[i]) {
+        effect.currentTime = progress[i];
+      }
     });
     if (!motion.matches) {
       const open = clamp((tops[0] - vh * 0.13) / (vh * 0.65));
@@ -223,9 +228,9 @@
     music: 'The cover, the controls and the words in time with the song',
     weather: 'Now, the next hours and the week ahead',
     tools: 'A focus timer, snip, a colour picker and keep awake',
-    askai: 'Ask anything, or tell it what to do on your PC',
-    chat: 'A full chat that drops down from the top of your screen',
-    calls: 'Mute, camera and leave for Discord, Teams, Zoom and Meet',
+    colors: 'Pick an accent, adjust the glow, or try a preset palette',
+    chat: 'Plan a focus session with AI right at the top of your screen',
+    calls: 'Check your microphone and headphones before a call',
     toolbox: 'Drop a file. Shrink it, convert it, zip it, all on your PC',
     converter: 'Units and currencies, even offline',
   };
@@ -362,7 +367,6 @@
     current = index;
     const name = button.dataset.pg;
     notch.classList.toggle('is-closed', name === 'idle');
-    notch.classList.toggle('is-tall', name === 'chat');
     pgs.forEach((image, key) => image.classList.toggle('on', key === name));
     caption.textContent = says[name];
     hint.textContent = index ? 'Click to explore' : 'Hover to open';
@@ -386,12 +390,14 @@
     scene.scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth', block: 'center' });
     tour.querySelector('span').textContent = 'Pause demo';
     pause.hidden = false;
-    show(0);
+    const highlights = ['idle', 'home', 'music', 'weather', 'tools', 'colors', 'chat'];
+    let step = 0;
+    show(order.indexOf(highlights[step]));
     timer = setInterval(() => {
-      if (current === order.length - 1) {
+      if (++step === highlights.length) {
         stop();
         show(1);
-      } else advance();
+      } else show(order.indexOf(highlights[step]));
     }, 3100);
   };
   d.addEventListener('visibilitychange', () => {
@@ -490,13 +496,14 @@
     if (!drag) tilt(-1, 0);
   };
 
+  const themeUrl = (name) => 'assets/shots/theme-' + name + '.webp?v=13';
   const theme = $('theme-stage').querySelector('img');
   controls(
     [...d.querySelectorAll('[data-theme]')],
     (button) => {
       theme.classList.remove('switched');
       theme.onload = () => theme.classList.add('switched');
-      theme.src = 'assets/shots/theme-' + button.dataset.theme + '.webp?v=6';
+      theme.src = themeUrl(button.dataset.theme);
       theme.alt = 'Pixo in the ' + button.textContent + ' theme';
     },
     'aria-checked',
@@ -510,4 +517,79 @@
         image.setAttribute('aria-hidden', String(!on));
       });
   });
+  // Use the original app render outside the laptop's perspective transform.
+  const viewer = $('viewer');
+  const large = viewer.querySelector('img');
+  const title = $('viewer-title');
+  const galleries = {
+    demo: () =>
+      chips.map((button) => ({
+        image: button.dataset.pg === 'idle' ? notch.querySelector('.closed') : pgs.get(button.dataset.pg),
+        label: button.textContent,
+        selected: button.getAttribute('aria-selected') === 'true',
+      })),
+    themes: () =>
+      [...d.querySelectorAll('[data-theme]')].map((button) => ({
+        url: themeUrl(button.dataset.theme),
+        label: button.textContent + ' theme',
+        selected: button.getAttribute('aria-checked') === 'true',
+      })),
+    settings: () =>
+      [...d.querySelectorAll('.tabs button')].map((button) => ({
+        image: $('win-shot').querySelector('[data-set="' + button.dataset.set + '"]'),
+        label: 'Settings · ' + button.textContent,
+        selected: button.getAttribute('aria-selected') === 'true',
+      })),
+  };
+  let gallery, position;
+  function browse(step) {
+    position = (position + step + gallery.length) % gallery.length;
+    const item = gallery[position];
+    title.textContent = item.label;
+    large.alt = item.image?.alt || 'Pixo · ' + item.label;
+    large.classList.remove('actual');
+    large.setAttribute('aria-pressed', 'false');
+    large.src = item.url || item.image.src;
+    large.classList.toggle('compact', item.image?.classList.contains('closed') || false);
+  }
+  for (const button of d.querySelectorAll('[data-enlarge]')) {
+    button.onclick = () => {
+      stop();
+      gallery = galleries[button.dataset.enlarge]();
+      position = gallery.findIndex((item) => item.selected);
+      browse(0);
+      viewer.showModal();
+    };
+  }
+  $('previous-shot').onclick = () => browse(-1);
+  $('next-shot').onclick = () => browse(1);
+  $('close-shot').onclick = () => viewer.close();
+  const zoom = large.parentElement;
+  viewer.onclick = (e) => {
+    if (e.target === viewer || e.target === zoom) viewer.close();
+  };
+  large.onclick = (e) => {
+    const bounds = large.getBoundingClientRect();
+    const x = e.detail ? (e.clientX - bounds.left) / bounds.width : 0.5;
+    const y = e.detail ? (e.clientY - bounds.top) / bounds.height : 0.5;
+    const enlarged = large.classList.toggle('actual');
+    large.setAttribute('aria-pressed', String(enlarged));
+    if (enlarged)
+      zoom.scrollTo(
+        x * large.clientWidth - zoom.clientWidth / 2,
+        y * large.clientHeight - zoom.clientHeight / 2,
+      );
+  };
+  large.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      large.click();
+    }
+  };
+  viewer.onkeydown = (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      browse(e.key === 'ArrowRight' ? 1 : -1);
+    }
+  };
 })();
