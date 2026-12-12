@@ -3,13 +3,6 @@
   const d = document;
   const $ = (id) => d.getElementById(id);
 
-  /* ---------- download links: always the latest release ---------- */
-  const REPO = 'Prism99-collab/Pixo';
-  const DL = 'https://github.com/' + REPO + '/releases/download/';
-  const KEY = 'pixo-latest';
-  const okUrl = (u) => typeof u === 'string' && u.startsWith(DL);
-  const okTag = (t) => typeof t === 'string' && /^v\d+\.\d+\.\d+$/.test(t);
-
   /* a release's notes ("- **Title.** words" lines) as rows; built node by node, never as HTML */
   function showNotes(text) {
     const box = $('changes');
@@ -31,65 +24,77 @@
     });
   }
 
-  function applyRelease(r) {
-    if (!r) return;
-    // a newer release than the one written in the page: its notes, drawn as the page's own rows
-    const shown = d.querySelector('[data-version]');
-    if (okTag(r.tag) && shown && r.tag.slice(1) !== shown.textContent) showNotes(r.notes);
-    if (okUrl(r.x64))
-      d.querySelectorAll('[data-dl="x64"]').forEach((a) => {
-        a.href = r.x64;
-      });
-    if (okUrl(r.arm))
-      d.querySelectorAll('[data-dl="arm64"]').forEach((a) => {
-        a.href = r.arm;
-      });
-    if (okTag(r.tag))
-      d.querySelectorAll('[data-version]').forEach((s) => {
-        s.textContent = r.tag.slice(1);
-      });
+  // GitHub's latest published release is authoritative. Never pin a tab to a
+  // sessionStorage snapshot: a new release can appear while this page is open.
+  const releases = 'https://github.com/Prism99-collab/Pixo/releases';
+  const endpoint = 'https://api.github.com/repos/Prism99-collab/Pixo/releases/latest';
+  const downloads = d.querySelectorAll('[data-dl]');
+  const versions = d.querySelectorAll('[data-version]');
+  let checking = false;
+  let lastCheck = 0;
+  let displayed = null;
+
+  function applyRelease(release) {
+    const tag = release?.tag_name;
+    if (release?.draft || release?.prerelease || typeof tag !== 'string' || !/^v?\d+\.\d+\.\d+$/.test(tag)) {
+      throw new Error('Expected a published Pixo release');
+    }
+    const version = tag.replace(/^v/, '');
+    const assets = Array.isArray(release.assets) ? release.assets : [];
+    for (const link of downloads) {
+      const name = 'Pixo-Setup-' + version + '-' + link.dataset.dl + '.exe';
+      const url = releases + '/download/' + tag + '/' + name;
+      const available = assets.some((asset) => asset?.name === name && asset.browser_download_url === url);
+      // An installer can still be uploading. Never mix builds from different releases.
+      link.href = available ? url : releases + '/latest';
+    }
+    const body = typeof release.body === 'string' ? release.body : '';
+    if (displayed?.tag !== tag || displayed.body !== body) {
+      for (const label of versions) label.textContent = 'v' + version;
+      showNotes(body);
+      displayed = { tag, body };
+    }
   }
 
-  function pick(json) {
-    const assets = json && Array.isArray(json.assets) ? json.assets : [];
-    const find = (re) => {
-      const a = assets.find((x) => x && typeof x.name === 'string' && re.test(x.name));
-      return a && okUrl(a.browser_download_url) ? a.browser_download_url : null;
-    };
-    return {
-      tag: okTag(json && json.tag_name) ? json.tag_name : null,
-      notes: typeof json.body === 'string' ? json.body.slice(0, 1500) : '',
-      x64: find(/^Pixo-Setup-[\d.]+-x64\.exe$/),
-      arm: find(/^Pixo-Setup-[\d.]+-arm64\.exe$/),
-    };
+  async function refreshRelease() {
+    if (checking || !window.fetch) return;
+    checking = true;
+    lastCheck = Date.now();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(endpoint, {
+        cache: 'no-store',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error('Release lookup failed');
+      applyRelease(await response.json());
+    } catch {
+      // GitHub may rate-limit an IP. Route visitors to the live release page
+      // instead of sending them to an installer we can no longer verify.
+      for (const link of downloads) link.href = releases + '/latest';
+      for (const label of versions) label.textContent = 'Latest release';
+      showNotes('');
+      displayed = null;
+    } finally {
+      clearTimeout(timeout);
+      checking = false;
+    }
   }
 
-  let cached = null;
-  try {
-    cached = JSON.parse(sessionStorage.getItem(KEY) || 'null');
-  } catch (e) {
-    cached = null;
+  function recheckIfDue() {
+    if (!d.hidden && Date.now() - lastCheck >= 60000) refreshRelease();
   }
-  if (cached && typeof cached === 'object') applyRelease(cached);
-  else if (window.fetch) {
-    fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((json) => {
-        const r = pick(json);
-        applyRelease(r);
-        try {
-          sessionStorage.setItem(KEY, JSON.stringify(r));
-        } catch (e) {
-          /* storage off: fine */
-        }
-      })
-      .catch(() => {
-        /* keep the releases/latest links */
-      });
-  }
+  refreshRelease();
+  setInterval(() => {
+    if (!d.hidden) refreshRelease();
+  }, 5 * 60000);
+  d.addEventListener('visibilitychange', recheckIfDue);
+  addEventListener('pageshow', recheckIfDue);
+  addEventListener('focus', recheckIfDue);
+  addEventListener('online', refreshRelease);
 
   const nav = d.querySelector('.nav');
   const links = [...nav.querySelectorAll('a[href^="#"]')];
@@ -100,6 +105,7 @@
   badge.onclick = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || !notes.showModal) return;
     event.preventDefault();
+    recheckIfDue();
     notes.showModal();
   };
   notes.querySelector('button').onclick = () => notes.close();
