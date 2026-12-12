@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/shots/home-mono.webp?v=6" as="image" type="image/webp">
-<link rel="stylesheet" href="assets/site.css?v=7">
+<link rel="stylesheet" href="assets/site.css?v=8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pixo">
 <meta property="og:title" content="Pixo, a notch for Windows">
@@ -24,7 +24,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Pixo logo and name on a dark background">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/app.js?v=7" defer></script>
+<script src="assets/app.js?v=8" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -58,22 +58,32 @@
       <p class="compat">Free for Windows 10 &amp; 11 <span>·</span> <a href="#download">ARM64 available</a></p>
     </div>
     <div class="stage" id="demo">
-      <div class="frame">
-        <div class="screen">
-          <button class="notch" id="notch" aria-label="Show next Pixo feature">
-            <img class="closed" src="assets/shots/closed-notch.webp?v=6" width="651" height="87" alt="">
-          <img class="pg on" data-pg="home" data-tall="0" src="assets/shots/home-mono.webp?v=6" width="1320" height="816" alt="">
-          <img class="pg" data-pg="music" data-tall="0" src="assets/shots/music.webp?v=6" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="weather" data-tall="0" src="assets/shots/weather.webp?v=6" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="tools" data-tall="0" src="assets/shots/tools.webp?v=6" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="askai" data-tall="0" src="assets/shots/askai.webp?v=6" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="chat" data-tall="1" src="assets/shots/chat.webp?v=6" width="1320" height="1557" alt="" decoding="async">
-          <img class="pg" data-pg="calls" data-tall="0" src="assets/shots/calls.webp?v=6" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="toolbox" data-tall="0" src="assets/shots/toolbox.webp?v=6" width="1320" height="816" alt="" decoding="async">
-          <img class="pg" data-pg="converter" data-tall="0" src="assets/shots/converter.webp?v=6" width="1320" height="816" alt="" decoding="async">
-          </button>
-          <div class="hint" aria-hidden="true"><svg viewBox="0 0 96 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M93 8C76 44 37 44 48 21C59 3 74 53 5 35M18 26 4 35l10 13"/></svg>Click to explore</div>
-          <button id="pause" hidden>Ⅱ Pause</button>
+      <div class="scene">
+        <div class="laptop">
+          <div class="frame">
+            <div class="screen">
+              <button class="notch" id="notch" aria-label="Show next Pixo feature">
+                <img class="closed" src="assets/shots/closed-notch.webp?v=6" width="651" height="87" alt="">
+                <img class="pg on" data-pg="home" data-tall="0" src="assets/shots/home-mono.webp?v=6" width="1320" height="816" alt="">
+                <img class="pg" data-pg="music" data-tall="0" src="assets/shots/music.webp?v=6" width="1320" height="816" alt="" decoding="async">
+                <img class="pg" data-pg="weather" data-tall="0" src="assets/shots/weather.webp?v=6" width="1320" height="816" alt="" decoding="async">
+                <img class="pg" data-pg="tools" data-tall="0" src="assets/shots/tools.webp?v=6" width="1320" height="816" alt="" decoding="async">
+                <img class="pg" data-pg="askai" data-tall="0" src="assets/shots/askai.webp?v=6" width="1320" height="816" alt="" decoding="async">
+                <img class="pg" data-pg="chat" data-tall="1" src="assets/shots/chat.webp?v=6" width="1320" height="1557" alt="" decoding="async">
+                <img class="pg" data-pg="calls" data-tall="0" src="assets/shots/calls.webp?v=6" width="1320" height="816" alt="" decoding="async">
+                <img class="pg" data-pg="toolbox" data-tall="0" src="assets/shots/toolbox.webp?v=6" width="1320" height="816" alt="" decoding="async">
+                <img class="pg" data-pg="converter" data-tall="0" src="assets/shots/converter.webp?v=6" width="1320" height="816" alt="" decoding="async">
+              </button>
+              <div class="hint" aria-hidden="true"><svg viewBox="0 0 96 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M93 8C76 44 37 44 48 21C59 3 74 53 5 35M18 26 4 35l10 13"/></svg><span>Click to explore</span></div>
+              <div class="dock" role="group" aria-label="Preview a feature"></div>
+              <button id="pause" hidden>Ⅱ Pause</button>
+            </div>
+          </div>
+          <div class="deck" aria-hidden="true">
+            <div class="keys"></div>
+            <div class="trackpad"></div>
+            <div class="lip"></div>
+          </div>
         </div>
       </div>
       <div class="chips" role="tablist" aria-label="Pages">

@@ -145,7 +145,7 @@ button {
 .hero:before {
   content: '';
   position: absolute;
-  inset: 0 0 90px;
+  inset: 0 0 24%;
   background:
     linear-gradient(transparent 70%, white),
     url(sky.webp) center/100% 100% no-repeat;
@@ -231,38 +231,6 @@ em {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.stage {
-  width: min(84%, 1170px);
-  margin: clamp(36px, 5.6vh, 64px) auto 0;
-}
-.frame {
-  border-radius: 36px;
-  padding: 4px;
-  background: linear-gradient(110deg, #747f88, #f5f8ff 14%, #79848c 48%, #e9f4ff 86%, #5c6771);
-  box-shadow:
-    0 25px 55px -16px #17396255,
-    0 2px 5px #182f4955;
-}
-.screen {
-  position: relative;
-  aspect-ratio: 2.59;
-  border: 10px solid #08090b;
-  border-radius: 32px;
-  background: #3c9efb url(meadow.webp) center/cover;
-}
-.notch {
-  position: absolute;
-  left: 50%;
-  top: -1px;
-  transform: translateX(-50%);
-  width: 38%;
-  aspect-ratio: 1320/816;
-  filter: drop-shadow(0 10px 13px #0027564f);
-  transition:
-    width 0.4s,
-    aspect-ratio 0.4s;
-}
-.notch img,
 .xfade img {
   position: absolute;
   inset: 0;
@@ -275,49 +243,9 @@ em {
   transform: translateY(-3%) scale(0.97);
   transform-origin: top;
 }
-.notch img.on,
-.xfade img.on,
-.is-closed img.closed {
+.xfade img.on {
   opacity: 1;
   transform: none;
-}
-.notch.is-closed {
-  width: 22%;
-  aspect-ratio: 651/87;
-}
-.is-closed img.pg,
-.notch img:not(.on, .closed) {
-  display: none;
-}
-.notch.is-tall {
-  width: 28%;
-  aspect-ratio: 1320/1557;
-}
-.hint {
-  position: absolute;
-  left: 71%;
-  top: 4%;
-  display: flex;
-  align-items: center;
-  color: white;
-  font: clamp(19px, 2vw, 30px) Caveat;
-  transform: rotate(-7deg);
-  text-shadow: 0 1px 6px #0063ae;
-  pointer-events: none;
-}
-.hint svg {
-  width: 6vw;
-  max-width: 90px;
-  margin-right: 10px;
-}
-#pause {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  background: #111c;
-  color: white;
-  padding: 10px 16px;
-  border-radius: 30px;
 }
 .chips,
 .tabs,
@@ -493,16 +421,6 @@ details[open] summary:after {
   .nav-links {
     gap: 16px;
   }
-  .stage {
-    width: 94%;
-  }
-  .hint {
-    flex-direction: column-reverse;
-    left: 74%;
-  }
-  .hint svg {
-    transform: translateX(-40px);
-  }
   .looks {
     display: block;
     text-align: center;
@@ -586,27 +504,6 @@ details[open] summary:after {
   .compat {
     font-size: 13px;
   }
-  .frame {
-    padding: 2px;
-    border-radius: 22px;
-  }
-  .screen {
-    aspect-ratio: 1.36;
-    border-width: 6px;
-    border-radius: 20px;
-  }
-  .notch {
-    width: 79%;
-  }
-  .notch.is-tall {
-    width: 57%;
-  }
-  .notch.is-closed {
-    width: 52%;
-  }
-  .hint {
-    display: none;
-  }
   .tabs,
   .chips,
   .swatches {
@@ -668,5 +565,373 @@ details[open] summary:after {
   .chips button {
     padding: 10px 1px;
     font-size: clamp(11px, 3.25vw, 14px);
+  }
+}
+/* The scene's width is the unit for all the physical dimensions. */
+.hero {
+  overflow: clip;
+}
+.stage {
+  width: min(96%, 1140px);
+  margin: clamp(36px, 5vh, 60px) auto 0;
+}
+.scene {
+  width: 80%;
+  margin: 0 auto;
+  container-type: inline-size;
+  perspective: min(2800px, 265vw);
+  perspective-origin: 50% 63%;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+}
+.scene:active {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame {
+    animation: unfold 1.15s cubic-bezier(0.19, 0.83, 0.22, 1) both;
+  }
+  @keyframes unfold {
+    from {
+      transform: rotateX(38deg);
+    }
+    72% {
+      transform: rotateX(-5deg);
+    }
+    to {
+      transform: rotateX(-4deg);
+    }
+  }
+}
+.laptop,
+.deck {
+  transform-style: preserve-3d;
+}
+.laptop {
+  height: 70cqw;
+  transform-origin: 50% 74% 23cqw;
+  transform: rotateX(-1deg);
+}
+.scene:before {
+  content: '';
+  position: absolute;
+  inset: 91% -12% -3%;
+  background: radial-gradient(ellipse, #11233466, transparent 70%);
+  filter: blur(0.7cqw);
+}
+.frame {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 55cqw;
+  padding: 0.32cqw;
+  border-radius: 2.8cqw 2.8cqw 1cqw 1cqw;
+  background: linear-gradient(
+    105deg,
+    #65717d,
+    #fafcff 6%,
+    #848b98 15%,
+    #dee4e9 42%,
+    #fff 75%,
+    #576271 99%,
+    #e5eaf1
+  );
+  box-shadow:
+    0 0 0 0.09cqw #65717f,
+    0 0.3cqw 1cqw #122d4826,
+    inset 0 0.1cqw 0.14cqw white;
+  transform-origin: bottom;
+  transform: rotateX(-4deg);
+}
+.screen {
+  position: relative;
+  height: 100%;
+  background: #338fe2 url(meadow.webp) 45% center/cover;
+  border: 1.12cqw solid #08090b;
+  border-bottom-width: 2.1cqw;
+  border-radius: 2.55cqw 2.55cqw 0.8cqw 0.8cqw;
+  box-shadow: inset 0 0 1cqw #10203044;
+}
+.screen:after {
+  content: '';
+  position: absolute;
+  inset: -0.9cqw;
+  pointer-events: none;
+  border-radius: 2.4cqw;
+  background: linear-gradient(112deg, #fff2, transparent 36%, transparent 70%, #fff1);
+}
+.deck {
+  position: absolute;
+  top: 54.8cqw;
+  width: 100%;
+  height: 50cqw;
+  transform-origin: top;
+  transform: rotateX(80deg);
+  border-radius: 0.6cqw 0.6cqw 2.1cqw 2.1cqw;
+  background:
+    linear-gradient(#222934aa, transparent 11%),
+    linear-gradient(105deg, #88939e, #dee4eb 18%, #abb4bf 50%, #d0d6db 78%, #85919e);
+  box-shadow: inset 0 0 0.45cqw white;
+}
+.deck:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 9%;
+  width: 82%;
+  height: 3%;
+  background: #14171b;
+  border-radius: 0 0 0.4cqw 0.4cqw;
+}
+.keys {
+  position: absolute;
+  inset: 6% 8% 38%;
+  padding: 0.4cqw;
+  background: #5a616b;
+  border-radius: 1.1cqw;
+  box-shadow:
+    inset 0 0.5cqw 0.7cqw #171e28,
+    0 0.17cqw 0.2cqw white;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4cqw;
+}
+.keys:before,
+.keys:after {
+  content: '';
+  position: absolute;
+  top: 2%;
+  bottom: 2%;
+  width: 6%;
+  background: radial-gradient(#353b44 31%, transparent 40%) 0 0/0.34cqw 0.34cqw;
+}
+.keys:before {
+  left: -8%;
+}
+.keys:after {
+  right: -8%;
+}
+.keys div {
+  display: flex;
+  gap: 0.42cqw;
+  flex: 1;
+}
+.keys div:first-child {
+  flex: 0.6;
+}
+.keys span {
+  flex: 1;
+  border-radius: 0.54cqw;
+  background: linear-gradient(#101318, #252a31);
+  box-shadow:
+    0 0.21cqw 0.1cqw #07090c,
+    inset 0 0 0 0.1cqw #040709;
+  color: #d0d4db;
+  font: 0.98cqw Arial;
+  display: grid;
+  place-items: center;
+}
+.keys div:nth-child(n + 3) span:is(:first-child, :last-child) {
+  flex: 1.55;
+}
+.keys div:nth-child(5) span:is(:first-child, :last-child) {
+  flex: 2.2;
+}
+.keys div:last-child span:empty {
+  flex: 6;
+}
+.trackpad {
+  position: absolute;
+  inset: 65% 33% 3%;
+  border-radius: 1.1cqw;
+  box-shadow:
+    inset 0 0.1cqw 0.24cqw #4c555e,
+    0 0.13cqw 0.08cqw white;
+  background: #ffffff16;
+}
+.lip {
+  position: absolute;
+  top: calc(100% - 0.19cqw);
+  width: 100%;
+  height: 1.55cqw;
+  transform-origin: top;
+  transform: rotateX(-80deg);
+  border-radius: 0.25cqw 0.25cqw 2.1cqw 2.1cqw / 0.25cqw 0.25cqw 1.4cqw 1.4cqw;
+  background:
+    linear-gradient(#ffffffaa, transparent 20%, #1122322e 58%, #0d1928a8),
+    linear-gradient(90deg, #495560, #f7f9ff 1.8%, #939da7 5%, #dae1e8 36%, #acb4be 74%, #eef2fa 97%, #52606c);
+  box-shadow: 0 0.75cqw 0.75cqw -0.4cqw #08152766;
+}
+.lip:after {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 17%;
+  height: 55%;
+  border-radius: 0 0 1cqw 1cqw;
+  background: linear-gradient(90deg, #5a646f, #a6b0bc 9%, #c6cdd6 50%, #8995a2 94%, #4b5460);
+  box-shadow: inset 0 0.2cqw 0.22cqw #17263655;
+}
+.notch {
+  position: absolute;
+  left: 50%;
+  top: -0.1cqw;
+  transform: translateX(-50%);
+  width: 46%;
+  aspect-ratio: 1320/816;
+  overflow: hidden;
+  background: black;
+  border-radius: 0 0 2.9cqw 2.9cqw;
+  box-shadow: 0 0.9cqw 1.7cqw #00173350;
+  transition:
+    width 0.45s cubic-bezier(0.22, 1, 0.3, 1),
+    aspect-ratio 0.45s cubic-bezier(0.22, 1, 0.3, 1),
+    border-radius 0.4s,
+    box-shadow 0.25s;
+}
+.notch:hover {
+  box-shadow: 0 1.3cqw 2cqw #00173377;
+}
+.notch img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transform: translateY(-5%) scale(0.96);
+  transition:
+    opacity 0.2s,
+    transform 0.38s cubic-bezier(0.2, 0.9, 0.28, 1);
+  pointer-events: none;
+}
+.notch img.on,
+.is-closed img.closed {
+  opacity: 1;
+  transform: none;
+}
+.notch.is-closed {
+  width: 25%;
+  aspect-ratio: 651/87;
+  border-radius: 0 0 1.6cqw 1.6cqw;
+}
+.notch.is-tall {
+  width: 35%;
+  aspect-ratio: 1320/1557;
+}
+.hint {
+  position: absolute;
+  top: 7%;
+  left: 75%;
+  color: white;
+  font: 2.85cqw Caveat;
+  transform: rotate(-8deg);
+  text-shadow: 0 1px 6px #0063ae;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: start;
+}
+.hint svg {
+  width: 8cqw;
+  margin-left: -2cqw;
+  transform: rotate(-14deg);
+}
+.dock {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.7cqw;
+  padding: 0.7cqw 1cqw;
+  background: #effaff7a;
+  border: 1px solid #ffffff96;
+  border-radius: 1.65cqw;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0.5cqw 1.5cqw #122c4c36;
+  cursor: default;
+}
+.dock button {
+  width: 4.1cqw;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#ffffff45, transparent 68%), var(--tint);
+  color: white;
+  border-radius: 1cqw;
+  box-shadow:
+    inset 0 0.1cqw 0.2cqw #ffffff94,
+    0 0.17cqw 0.35cqw #1d34583b;
+  transition: transform 0.22s;
+}
+.dock svg {
+  width: 63%;
+}
+.dock button[aria-pressed='true'] {
+  transform: translateY(-0.45cqw);
+  box-shadow:
+    0 0 0 0.18cqw white,
+    0 0.35cqw 0.5cqw #1235;
+}
+.dock button:hover,
+.dock button:focus-visible {
+  transform: translateY(-0.8cqw) scale(1.17);
+}
+#pause {
+  position: absolute;
+  bottom: 4%;
+  right: 2%;
+  background: #111c;
+  color: white;
+  padding: 0.8cqw 1.4cqw;
+  border-radius: 30px;
+  font-size: 1.7cqw;
+}
+@media (max-width: 740px) {
+  .scene {
+    width: 84%;
+  }
+  .frame {
+    height: 64cqw;
+  }
+  .deck {
+    top: 63.8cqw;
+  }
+  .laptop {
+    height: 80cqw;
+  }
+  .hint {
+    display: none;
+  }
+  .notch {
+    width: 70%;
+    border-radius: 0 0 4.4cqw 4.4cqw;
+  }
+  .notch.is-tall {
+    width: 39%;
+  }
+  .notch.is-closed {
+    width: 49%;
+  }
+  .dock {
+    gap: 1.6cqw;
+    border-radius: 3cqw;
+    padding: 1cqw 1.4cqw;
+    bottom: 2%;
+  }
+  .dock button {
+    width: 9.2cqw;
+    border-radius: 2cqw;
+  }
+  #pause {
+    font-size: 3cqw;
+    bottom: 3%;
+    padding: 1.5cqw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .laptop,
+  .frame {
+    transform: none;
   }
 }

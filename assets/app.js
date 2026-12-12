@@ -134,6 +134,61 @@
     return select;
   }
 
+  const scene = d.querySelector('.scene');
+  const laptop = d.querySelector('.laptop');
+  const dock = d.querySelector('.dock');
+  const screen = d.querySelector('.screen');
+  const hint = screen.querySelector('.hint span');
+  const rows = [
+    'esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 ◯',
+    '~ 1 2 3 4 5 6 7 8 9 0 - + ⌫',
+    'tab Q W E R T Y U I O P [ ] |',
+    "caps A S D F G H J K L ; ' enter",
+    'shift Z X C V B N M , . / shift',
+    'ctrl fn alt  alt ctrl ◀ ▲ ▼ ▶',
+  ];
+  for (const row of rows) {
+    const line = d.createElement('div');
+    for (const label of row.split(' ')) {
+      const key = d.createElement('span');
+      key.textContent = label;
+      line.append(key);
+    }
+    scene.querySelector('.keys').append(line);
+  }
+
+  // Feature shortcuts on the simulated desktop.
+  const shortcuts = {
+    home: ['#1978f4', 'M3 11 12 3l9 8v10h-6v-7H9v7H3Z'],
+    music: [
+      '#ed275a',
+      'M9 17V6l11-3v12M9 10l11-3M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    ],
+    weather: [
+      '#009fdc',
+      'M5 19a4 4 0 0 1 0-8 6 6 0 0 1 11.8 1A3.5 3.5 0 1 1 18 19ZM15 6a3 3 0 1 1 4 4M18 1v1m5 5h-1',
+    ],
+    tools: ['#fb8b14', 'M12 5a8 8 0 1 1 0 16 8 8 0 1 1 0-16M10 2h4m-2 0v3m0 8 3-4m3-2 2-2'],
+    askai: ['#8342ea', 'M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3ZM19 2v6M16 5h6'],
+    calls: ['#0bb865', 'M3 6q0-3 5-3l2 5-3 2q2 5 7 7l2-3 5 2q0 5-3 5Q6 20 3 6Z'],
+  };
+  for (const [page, [color, path]] of Object.entries(shortcuts)) {
+    const button = d.createElement('button');
+    button.dataset.page = page;
+    button.title = chips[order.indexOf(page)].textContent;
+    button.setAttribute('aria-label', button.title);
+    button.style.setProperty('--tint', color);
+    button.innerHTML =
+      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+      path +
+      '"/></svg>';
+    button.onclick = () => {
+      stop();
+      show(order.indexOf(page));
+    };
+    dock.append(button);
+  }
+
   let current = 1;
   let timer;
   const tour = $('tour');
@@ -153,6 +208,9 @@
     notch.classList.toggle('is-tall', name === 'chat');
     pgs.forEach((image, key) => image.classList.toggle('on', key === name));
     caption.textContent = says[name];
+    hint.textContent = index ? 'Click to explore' : 'Hover to open';
+    for (const shortcut of dock.children)
+      shortcut.setAttribute('aria-pressed', String(shortcut.dataset.page === name));
   });
   const advance = () => show((current + 1) % order.length);
   notch.onclick = () => {
@@ -167,7 +225,7 @@
   d.querySelector('.chips').addEventListener('keydown', stop);
   tour.onclick = () => {
     if (timer) return stop();
-    $('demo').scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'center' });
+    scene.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'center' });
     tour.querySelector('span').textContent = 'Pause demo';
     pause.hidden = false;
     show(0);
@@ -181,6 +239,90 @@
   d.addEventListener('visibilitychange', () => {
     if (d.hidden) stop();
   });
+
+  const close = () => {
+    stop();
+    show(0);
+  };
+  scene.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      stop();
+      show((current + order.length + (event.key === 'ArrowLeft' ? -1 : 1)) % order.length);
+    }
+  });
+  notch.addEventListener('pointerenter', (event) => {
+    if (!timer && !current && event.pointerType === 'mouse') show(1);
+  });
+
+  // Damped, frame-rate independent tilt. Sleep once the model settles.
+  let pitch = -1,
+    yaw = 0,
+    targetPitch = pitch,
+    targetYaw = yaw,
+    frame = 0,
+    previous = 0;
+  function render(time) {
+    const ease = 1 - Math.exp(-Math.min(50, time - previous) / 95);
+    previous = time;
+    pitch += (targetPitch - pitch) * ease;
+    yaw += (targetYaw - yaw) * ease;
+    laptop.style.transform = 'rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)';
+    frame =
+      Math.abs(pitch - targetPitch) + Math.abs(yaw - targetYaw) > 0.015 ? requestAnimationFrame(render) : 0;
+  }
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  function tilt(x, y) {
+    if (motion.matches) return;
+    targetPitch = x;
+    targetYaw = y;
+    if (!frame) {
+      previous = performance.now();
+      frame = requestAnimationFrame(render);
+    }
+  }
+  motion.onchange = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    laptop.style.transform = '';
+  };
+  let drag = null;
+  scene.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0 || e.target.closest('button,.dock')) return;
+    drag = { x: e.clientX, y: e.clientY, moved: false };
+    scene.setPointerCapture(e.pointerId);
+  };
+  scene.onpointermove = (e) => {
+    if (!e.isPrimary) return;
+    const rect = scene.getBoundingClientRect();
+    if (drag) {
+      const dx = (e.clientX - drag.x) / rect.width,
+        dy = (e.clientY - drag.y) / rect.height;
+      drag.moved ||= Math.abs(dx) + Math.abs(dy) > 0.015;
+      tilt(Math.max(-8, Math.min(3, -1 - dy * 18)), Math.max(-18, Math.min(18, dx * 42)));
+    } else if (e.pointerType === 'mouse' && !motion.matches) {
+      const x = (e.clientX - rect.left) / rect.width - 0.5,
+        y = (e.clientY - rect.top) / rect.height - 0.5;
+      tilt(-1 - y * 3.5, x * 9);
+    }
+  };
+  scene.onpointerup = (e) => {
+    if (!drag || !e.isPrimary) return;
+    if (!drag.moved) {
+      close();
+      notch.focus({ preventScroll: true });
+    }
+    drag = null;
+    tilt(-1, 0);
+  };
+  scene.onlostpointercapture = () => {
+    drag = null;
+    tilt(-1, 0);
+  };
+  scene.onpointerleave = () => {
+    if (!drag) tilt(-1, 0);
+  };
 
   const theme = $('theme-stage').querySelector('img');
   controls(
