@@ -3,7 +3,6 @@
   const d = document;
   const $ = (id) => d.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hasIO = 'IntersectionObserver' in window;
 
   /* ---------- download links: always the latest release ---------- */
   const REPO = 'Prism99-collab/Pixo';
@@ -14,9 +13,18 @@
 
   function applyRelease(r) {
     if (!r) return;
-    if (okUrl(r.x64)) d.querySelectorAll('[data-dl="x64"]').forEach((a) => { a.href = r.x64; });
-    if (okUrl(r.arm)) d.querySelectorAll('[data-dl="arm64"]').forEach((a) => { a.href = r.arm; });
-    if (okTag(r.tag)) d.querySelectorAll('[data-version]').forEach((s) => { s.textContent = r.tag.slice(1); });
+    if (okUrl(r.x64))
+      d.querySelectorAll('[data-dl="x64"]').forEach((a) => {
+        a.href = r.x64;
+      });
+    if (okUrl(r.arm))
+      d.querySelectorAll('[data-dl="arm64"]').forEach((a) => {
+        a.href = r.arm;
+      });
+    if (okTag(r.tag))
+      d.querySelectorAll('[data-version]').forEach((s) => {
+        s.textContent = r.tag.slice(1);
+      });
   }
 
   function pick(json) {
@@ -33,17 +41,30 @@
   }
 
   let cached = null;
-  try { cached = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { cached = null; }
+  try {
+    cached = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+  } catch (e) {
+    cached = null;
+  }
   if (cached && typeof cached === 'object') applyRelease(cached);
   else if (window.fetch) {
-    fetch('https://api.github.com/repos/' + REPO + '/releases/latest', { credentials: 'omit', referrerPolicy: 'no-referrer' })
+    fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((json) => {
         const r = pick(json);
         applyRelease(r);
-        try { sessionStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* storage off: fine */ }
+        try {
+          sessionStorage.setItem(KEY, JSON.stringify(r));
+        } catch (e) {
+          /* storage off: fine */
+        }
       })
-      .catch(() => { /* keep the releases/latest links */ });
+      .catch(() => {
+        /* keep the releases/latest links */
+      });
   }
 
   /* ---------- nav: a quiet bar once the page moves ---------- */
@@ -52,21 +73,9 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- a highlight that slides to the picked button ---------- */
-  function slideTo(row, btn) {
-    const ind = row && row.querySelector('.ind');
-    if (!ind || !btn) { if (ind) ind.classList.remove('on'); return; }
-    ind.style.setProperty('--x', btn.offsetLeft + 'px');
-    ind.style.setProperty('--w', btn.offsetWidth + 'px');
-    ind.classList.add('on');
-    // a row that scrolls (phones): bring the button into view, without moving the page
-    if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
-  }
-
-  /* ---------- the notch: resting, then open, page after page, then resting again ---------- */
   const notch = $('notch');
   const chips = [...d.querySelectorAll('.chips [role=tab]')];
-  const chipRow = d.querySelector('.chips');
+
   const caption = $('caption');
   const pgs = new Map([...d.querySelectorAll('.pg')].map((im) => [im.dataset.pg, im]));
   const order = chips.map((c) => c.dataset.pg);
@@ -82,167 +91,113 @@
     toolbox: 'Drop a file. Shrink it, convert it, zip it, all on your PC',
     converter: 'Units and currencies, even offline',
   };
-  const DWELL = 3200, REST = 2600;
-  let cur = null, auto = !reduce, timer = 0, visible = false, step = 0;
 
-  function setCaption(name) {
-    caption.classList.add('is-out');
-    setTimeout(() => { caption.textContent = says[name] || ''; caption.classList.remove('is-out'); }, 180);
-  }
-  function select(name) {
-    if (name === 'idle') {
-      notch.classList.add('is-closed');
-      notch.classList.remove('is-tall');
-    } else {
-      const from = order.indexOf(cur), to = order.indexOf(name);
-      const dir = cur === null || cur === 'idle' ? 0 : to > from ? 1 : -1;
-      pgs.forEach((im, key) => {
-        if (key === name) {
-          im.style.setProperty('--dx', (dir * 18) + 'px');
-          void im.offsetWidth; // it comes in from the side it's on
-          im.classList.add('on');
-        } else if (im.classList.contains('on')) {
-          im.style.setProperty('--dx', (-dir * 18) + 'px');
-          im.classList.remove('on');
-        }
-      });
-      notch.classList.toggle('is-tall', pgs.get(name).dataset.tall === '1');
-      notch.classList.remove('is-closed');
+  const menu = d.querySelector('.menu');
+  const closeMenu = () => menu.setAttribute('aria-expanded', 'false');
+  menu.onclick = () =>
+    menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+  d.addEventListener('click', (event) => {
+    if (!menu.contains(event.target)) closeMenu();
+  });
+  d.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      closeMenu();
+      menu.focus();
     }
-    chips.forEach((c) => {
-      const on = c.dataset.pg === name;
-      c.setAttribute('aria-selected', String(on));
-      c.tabIndex = on ? 0 : -1;
-    });
-    slideTo(chipRow, chips.find((c) => c.dataset.pg === name));
-    if (name !== cur) setCaption(name);
-    cur = name;
-  }
-
-  function tick() {
-    clearTimeout(timer);
-    if (!auto || !visible || d.hidden) return;
-    const name = order[step];
-    step = (step + 1) % order.length;
-    select(name);
-    const wait = name === 'idle' ? REST : DWELL;
-    chipRow.style.setProperty('--dwell', wait + 'ms');
-    chipRow.classList.remove('is-auto'); void chipRow.offsetWidth; chipRow.classList.add('is-auto'); // the bar under the chip starts over
-    timer = setTimeout(tick, wait);
-  }
-  function stopAuto() { auto = false; clearTimeout(timer); chipRow.classList.remove('is-auto'); }
-
-  chips.forEach((c, i) => {
-    c.tabIndex = i === 0 ? 0 : -1;
-    c.addEventListener('click', () => { stopAuto(); select(c.dataset.pg); });
-    c.addEventListener('keydown', (e) => {
-      const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!k) return;
-      e.preventDefault();
-      const n = chips[(i + k + chips.length) % chips.length];
-      n.focus(); stopAuto(); select(n.dataset.pg);
-    });
   });
 
-  if (reduce || !hasIO) select('home');
-  else {
-    select('idle');
-    step = 1;
-    new IntersectionObserver((es) => {
-      const was = visible;
-      visible = es[0].isIntersecting;
-      if (visible === was) return; // (one loop only: the observer can call again without a change)
-      clearTimeout(timer);
-      if (visible) timer = setTimeout(tick, cur === 'idle' ? 2400 : 600);
-    }, { threshold: .3 }).observe(notch);
-    d.addEventListener('visibilitychange', () => { clearTimeout(timer); if (!d.hidden && visible) timer = setTimeout(tick, 600); });
-  }
-
-  /* ---------- reveal on scroll ---------- */
-  const reveals = d.querySelectorAll('.reveal');
-  if (reduce || !hasIO) reveals.forEach((el) => el.classList.add('in'));
-  else {
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -10% 0px' });
-    reveals.forEach((el) => io.observe(el));
-  }
-
-  /* ---------- crossfade: the new picture settles over the old one ---------- */
-  function fadeTo(stage, next) {
-    const now = stage.querySelector('img.on');
-    if (!next || next === now) return;
-    stage.querySelectorAll('img.was').forEach((x) => x.classList.remove('was'));
-    const go = () => {
-      if (now) { now.classList.remove('on'); now.classList.add('was'); setTimeout(() => now.classList.remove('was'), 560); }
-      next.classList.add('on');
-    };
-    if (next.complete && next.naturalWidth) go();
-    else (next.decode ? next.decode() : Promise.resolve()).then(go, go);
-  }
-
-  /* ---------- themes: pick one, or watch them go by ---------- */
-  const themeStage = $('theme-stage');
-  const sws = [...d.querySelectorAll('.swatches [role=radio]')];
-  let themeAuto = 0, chosen = false, themeOn = false;
-  const setTheme = (btn) => {
-    sws.forEach((b) => { const on = b === btn; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-    const spare = themeStage.querySelector('img:not(.on)');
-    spare.src = 'assets/shots/theme-' + btn.dataset.theme + '.webp?v=6';
-    spare.alt = 'The Home page in the ' + btn.textContent.trim() + ' theme';
-    themeStage.querySelector('img.on').alt = '';
-    fadeTo(themeStage, spare);
-  };
-  const stopThemes = () => { clearInterval(themeAuto); themeAuto = 0; };
-  const startThemes = () => {
-    if (themeAuto || chosen || reduce || d.hidden || !themeOn) return;
-    themeAuto = setInterval(() => {
-      const i = sws.findIndex((b) => b.getAttribute('aria-checked') === 'true');
-      setTheme(sws[(i + 1) % sws.length]);
-    }, 2600);
-  };
-  sws.forEach((b, i) => {
-    b.tabIndex = i === 0 ? 0 : -1;
-    b.addEventListener('click', () => { chosen = true; stopThemes(); setTheme(b); });
-    b.addEventListener('keydown', (e) => {
-      const k = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-      if (!k) return;
-      e.preventDefault();
-      const n = sws[(i + k + sws.length) % sws.length];
-      n.focus(); chosen = true; stopThemes(); setTheme(n);
+  function controls(buttons, change, attribute = 'aria-selected') {
+    function select(index) {
+      buttons.forEach((button, i) => {
+        button.setAttribute(attribute, String(index === i));
+        button.tabIndex = index === i ? 0 : -1;
+      });
+      change(buttons[index], index);
+    }
+    buttons.forEach((button, i) => {
+      button.onclick = () => select(i);
+      button.onkeydown = (event) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const next = (i + step + buttons.length) % buttons.length;
+        select(next);
+        buttons[next].focus();
+      };
     });
-  });
-  if (themeStage && hasIO) {
-    new IntersectionObserver((es) => { themeOn = es[0].isIntersecting; if (themeOn) startThemes(); else stopThemes(); }, { threshold: .5 }).observe(themeStage);
-    d.addEventListener('visibilitychange', () => { if (d.hidden) stopThemes(); else startThemes(); });
-    const warm = () => sws.forEach((b) => { const im = new Image(); im.src = 'assets/shots/theme-' + b.dataset.theme + '.webp?v=6'; });
-    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2500);
+    select(
+      Math.max(
+        0,
+        buttons.findIndex((b) => b.getAttribute(attribute) === 'true'),
+      ),
+    );
+    return select;
   }
 
-  /* ---------- settings: tabs over a stack of sections ---------- */
-  const winStage = $('win-shot');
-  const tabRow = d.querySelector('.tabs');
-  const tabs = [...tabRow.querySelectorAll('[role=tab]')];
-  const setTab = (t) => {
-    tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
-    slideTo(tabRow, t);
-    fadeTo(winStage, winStage.querySelector('img[data-set="' + t.dataset.set + '"]'));
-  };
-  tabs.forEach((t, i) => {
-    t.tabIndex = i === 0 ? 0 : -1;
-    t.addEventListener('click', () => setTab(t));
-    t.addEventListener('keydown', (e) => {
-      const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!k) return;
-      e.preventDefault();
-      const n = tabs[(i + k + tabs.length) % tabs.length];
-      n.focus(); setTab(n);
-    });
-  });
-  slideTo(tabRow, tabs[0]);
+  let current = 1;
+  let timer;
+  const tour = $('tour');
+  const pause = $('pause');
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    pause.hidden = true;
+    tour.querySelector('span').textContent = 'See it in action';
+  }
 
-  // the highlights follow when the layout changes (fonts arriving, a resize)
-  const relayout = () => { slideTo(tabRow, tabs.find((x) => x.getAttribute('aria-selected') === 'true')); slideTo(chipRow, chips.find((x) => x.getAttribute('aria-selected') === 'true')); };
-  addEventListener('resize', relayout);
-  if (d.fonts && d.fonts.ready) d.fonts.ready.then(relayout);
+  chips[1].setAttribute('aria-selected', 'true');
+  const show = controls(chips, (button, index) => {
+    current = index;
+    const name = button.dataset.pg;
+    notch.classList.toggle('is-closed', name === 'idle');
+    notch.classList.toggle('is-tall', name === 'chat');
+    pgs.forEach((image, key) => image.classList.toggle('on', key === name));
+    caption.textContent = says[name];
+  });
+  const advance = () => show((current + 1) % order.length);
+  notch.onclick = () => {
+    stop();
+    advance();
+  };
+  pause.onclick = () => {
+    stop();
+    notch.focus({ preventScroll: true });
+  };
+  d.querySelector('.chips').addEventListener('click', stop);
+  d.querySelector('.chips').addEventListener('keydown', stop);
+  tour.onclick = () => {
+    if (timer) return stop();
+    $('demo').scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'center' });
+    tour.querySelector('span').textContent = 'Pause demo';
+    pause.hidden = false;
+    show(0);
+    timer = setInterval(() => {
+      if (current === order.length - 1) {
+        stop();
+        show(1);
+      } else advance();
+    }, 3100);
+  };
+  d.addEventListener('visibilitychange', () => {
+    if (d.hidden) stop();
+  });
+
+  const theme = $('theme-stage').querySelector('img');
+  controls(
+    [...d.querySelectorAll('[data-theme]')],
+    (button) => {
+      theme.src = 'assets/shots/theme-' + button.dataset.theme + '.webp?v=6';
+      theme.alt = 'Pixo in the ' + button.textContent + ' theme';
+    },
+    'aria-checked',
+  );
+  controls([...d.querySelectorAll('.tabs button')], (button) => {
+    $('win-shot')
+      .querySelectorAll('img')
+      .forEach((image) => {
+        const on = image.dataset.set === button.dataset.set;
+        image.classList.toggle('on', on);
+        image.setAttribute('aria-hidden', String(!on));
+      });
+  });
 })();
