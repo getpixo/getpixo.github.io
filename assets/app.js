@@ -69,7 +69,24 @@
 
   /* ---------- nav: a quiet bar once the page moves ---------- */
   const nav = d.querySelector('.nav');
-  const onScroll = () => nav.classList.toggle('is-stuck', scrollY > 8);
+  const onScroll = () => {
+    nav.classList.toggle('is-stuck', scrollY > 8);
+    const distance = d.documentElement.scrollHeight - innerHeight;
+    nav.style.setProperty('--read', Math.min(1, Math.max(0, scrollY / Math.max(1, distance))));
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(onScroll).observe(d.body);
+  if ('IntersectionObserver' in window && !reduce) {
+    const reveal = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('enter');
+        reveal.unobserve(entry.target);
+      }
+    });
+    d.querySelectorAll('.looks-copy,.looks-art,.prefs .center,.win,.facts,#faq,.end').forEach((el) =>
+      reveal.observe(el),
+    );
+  }
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
@@ -136,7 +153,7 @@
 
   const scene = d.querySelector('.scene');
   const laptop = d.querySelector('.laptop');
-  const dock = d.querySelector('.dock');
+  const taskbar = d.querySelector('.taskbar');
   const screen = d.querySelector('.screen');
   const hint = screen.querySelector('.hint span');
   const rows = [
@@ -157,38 +174,57 @@
     scene.querySelector('.keys').append(line);
   }
 
-  // Feature shortcuts on the simulated desktop.
-  const shortcuts = {
-    home: ['#1978f4', 'M3 11 12 3l9 8v10h-6v-7H9v7H3Z'],
-    music: [
-      '#ed275a',
-      'M9 17V6l11-3v12M9 10l11-3M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-    ],
-    weather: [
-      '#009fdc',
-      'M5 19a4 4 0 0 1 0-8 6 6 0 0 1 11.8 1A3.5 3.5 0 1 1 18 19ZM15 6a3 3 0 1 1 4 4M18 1v1m5 5h-1',
-    ],
-    tools: ['#fb8b14', 'M12 5a8 8 0 1 1 0 16 8 8 0 1 1 0-16M10 2h4m-2 0v3m0 8 3-4m3-2 2-2'],
-    askai: ['#8342ea', 'M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3ZM19 2v6M16 5h6'],
-    calls: ['#0bb865', 'M3 6q0-3 5-3l2 5-3 2q2 5 7 7l2-3 5 2q0 5-3 5Q6 20 3 6Z'],
-  };
-  for (const [page, [color, path]] of Object.entries(shortcuts)) {
-    const button = d.createElement('button');
-    button.dataset.page = page;
-    button.title = chips[order.indexOf(page)].textContent;
-    button.setAttribute('aria-label', button.title);
-    button.style.setProperty('--tint', color);
-    button.innerHTML =
-      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="' +
-      path +
-      '"/></svg>';
-    button.onclick = () => {
+  const launcher = $('launcher');
+  const query = launcher.querySelector('input');
+  const start = screen.querySelector('.start');
+  const search = screen.querySelector('.search');
+  const pinned = launcher.querySelector('.pinned');
+  function toggleLauncher(open) {
+    launcher.hidden = !open;
+    start.setAttribute('aria-expanded', String(open));
+    search.setAttribute('aria-expanded', String(open));
+    if (open) {
       stop();
-      show(order.indexOf(page));
-    };
-    dock.append(button);
+      query.value = '';
+      filterPages();
+      query.focus({ preventScroll: true });
+    }
   }
-
+  function filterPages() {
+    const term = query.value.trim().toLowerCase();
+    for (const item of pinned.children) {
+      item.hidden = !(item.textContent + ' ' + says[item.dataset.page]).toLowerCase().includes(term);
+    }
+    launcher.querySelector('strong').textContent = term ? 'Results' : 'Pinned';
+    launcher.querySelector('p').hidden = !!pinned.querySelector('button:not([hidden])');
+  }
+  for (const chip of chips) {
+    const item = d.createElement('button');
+    item.dataset.page = chip.dataset.pg;
+    item.textContent = chip.textContent;
+    pinned.append(item);
+  }
+  query.oninput = filterPages;
+  query.onkeydown = (e) => {
+    if (e.key === 'Enter') pinned.querySelector('button:not([hidden])')?.click();
+  };
+  start.onclick = () => toggleLauncher(launcher.hidden);
+  search.onclick = () => toggleLauncher(true);
+  d.addEventListener('pointerdown', (e) => {
+    if (!launcher.hidden && !e.target.closest('#launcher,.start,.search')) toggleLauncher(false);
+  });
+  launcher.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !launcher.contains(e.relatedTarget) && !e.relatedTarget.closest('.start,.search'))
+      toggleLauncher(false);
+  });
+  for (const item of screen.querySelectorAll('button[data-page]')) {
+    if (item.title) item.setAttribute('aria-label', item.title);
+    item.onclick = () => {
+      stop();
+      if (launcher.contains(item)) start.focus({ preventScroll: true });
+      show(order.indexOf(item.dataset.page));
+    };
+  }
   let current = 1;
   let timer;
   const tour = $('tour');
@@ -209,7 +245,8 @@
     pgs.forEach((image, key) => image.classList.toggle('on', key === name));
     caption.textContent = says[name];
     hint.textContent = index ? 'Click to explore' : 'Hover to open';
-    for (const shortcut of dock.children)
+    toggleLauncher(false);
+    for (const shortcut of taskbar.querySelectorAll('button[data-page]:not(.tray)'))
       shortcut.setAttribute('aria-pressed', String(shortcut.dataset.page === name));
   });
   const advance = () => show((current + 1) % order.length);
@@ -245,6 +282,13 @@
     show(0);
   };
   scene.addEventListener('keydown', (event) => {
+    if (!launcher.hidden) {
+      if (event.key === 'Escape') {
+        toggleLauncher(false);
+        start.focus({ preventScroll: true });
+      }
+      return;
+    }
     if (event.key === 'Escape') close();
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
@@ -253,7 +297,7 @@
     }
   });
   notch.addEventListener('pointerenter', (event) => {
-    if (!timer && !current && event.pointerType === 'mouse') show(1);
+    if (launcher.hidden && !timer && !current && event.pointerType === 'mouse') show(1);
   });
 
   // Damped, frame-rate independent tilt. Sleep once the model settles.
@@ -269,6 +313,7 @@
     pitch += (targetPitch - pitch) * ease;
     yaw += (targetYaw - yaw) * ease;
     laptop.style.transform = 'rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg)';
+    laptop.style.setProperty('--gleam', 28 + yaw * 2.6 + '%');
     frame =
       Math.abs(pitch - targetPitch) + Math.abs(yaw - targetYaw) > 0.015 ? requestAnimationFrame(render) : 0;
   }
@@ -289,7 +334,7 @@
   };
   let drag = null;
   scene.onpointerdown = (e) => {
-    if (!e.isPrimary || e.button !== 0 || e.target.closest('button,.dock')) return;
+    if (!e.isPrimary || e.button !== 0 || e.target.closest('button,.taskbar,#launcher')) return;
     drag = { x: e.clientX, y: e.clientY, moved: false };
     scene.setPointerCapture(e.pointerId);
   };
@@ -328,6 +373,8 @@
   controls(
     [...d.querySelectorAll('[data-theme]')],
     (button) => {
+      theme.classList.remove('switched');
+      theme.onload = () => theme.classList.add('switched');
       theme.src = 'assets/shots/theme-' + button.dataset.theme + '.webp?v=6';
       theme.alt = 'Pixo in the ' + button.textContent + ' theme';
     },
