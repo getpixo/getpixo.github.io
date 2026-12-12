@@ -10,11 +10,32 @@
   const okUrl = (u) => typeof u === 'string' && u.startsWith(DL);
   const okTag = (t) => typeof t === 'string' && /^v\d+\.\d+\.\d+$/.test(t);
 
+  /* a release's notes ("- **Title.** words" lines) as rows; built node by node, never as HTML */
+  function showNotes(text) {
+    const box = $('changes');
+    const plain = (s) => s.replace(/\*\*|`/g, '').trim();
+    const rows = String(text || '')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !/^\*\*Install/i.test(line) && !/^#/.test(line));
+    box.textContent = rows.length ? '' : 'See the full release notes on GitHub.';
+    rows.forEach((line) => {
+      const p = d.createElement('p');
+      const m = /^[-*]\s+\*\*(.+?)\*\*\s*(.*)$/.exec(line);
+      if (m) {
+        const b = d.createElement('strong');
+        b.textContent = plain(m[1]).replace(/\.$/, '');
+        p.append(b, plain(m[2]));
+      } else p.textContent = plain(line.replace(/^[-*]\s+/, ''));
+      box.append(p);
+    });
+  }
+
   function applyRelease(r) {
     if (!r) return;
-    if (okTag(r.tag) && r.tag !== 'v1.0.7') {
-      $('changes').textContent = r.notes || 'See the full release notes on GitHub.';
-    }
+    // a newer release than the one written in the page: its notes, drawn as the page's own rows
+    const shown = d.querySelector('[data-version]');
+    if (okTag(r.tag) && shown && r.tag.slice(1) !== shown.textContent) showNotes(r.notes);
     if (okUrl(r.x64))
       d.querySelectorAll('[data-dl="x64"]').forEach((a) => {
         a.href = r.x64;
