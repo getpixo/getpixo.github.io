@@ -6,7 +6,11 @@
   /* a release's notes ("- **Title.** words" lines) as rows; built node by node, never as HTML */
   function showNotes(text) {
     const box = $('changes');
-    const plain = (s) => s.replace(/\*\*|`/g, '').trim();
+    const plain = (s) =>
+      s
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\*\*|`/g, '')
+        .trim();
     const rows = String(text || '')
       .split(/\r?\n/)
       .map((line) => line.trim())
@@ -32,7 +36,19 @@
   const versions = d.querySelectorAll('[data-version]');
   let checking = false;
   let lastCheck = 0;
-  let displayed = null;
+  // The page ships with a verified release for visitors who cannot reach the API.
+  // Keep the newest successful response across failed polls and stale caches.
+  let displayed = { version: versions[0].textContent.slice(1), body: '' };
+  showNotes(
+    [
+      'We revisited all 17 pages in Pixo. Here are a few places to start.',
+      '- **Flow and Notes.** Leave yourself a project note or tick off items as you edit your checklist.',
+      '- **Weather.** Check next week’s forecast by the hour.',
+      '- **Hardware.** CPU and memory readings keep moving during slower network checks.',
+      '- **Eight refreshed themes.** New colors, controls and motion, with Neon just as you remember it.',
+      '- **Updates.** You can now find and verify the previous stable installer in Settings.',
+    ].join('\n'),
+  );
 
   function applyRelease(release) {
     const tag = release?.tag_name;
@@ -40,6 +56,9 @@
       throw new Error('Expected a published Pixo release');
     }
     const version = tag.replace(/^v/, '');
+    const previous = displayed.version.split('.').map(Number);
+    const difference = version.split('.').map((part, i) => Number(part) - previous[i]);
+    if ((difference.find((part) => part !== 0) || 0) < 0) return;
     const assets = Array.isArray(release.assets) ? release.assets : [];
     for (const link of downloads) {
       const name = 'Pixo-Setup-' + version + '-' + link.dataset.dl + '.exe';
@@ -49,10 +68,10 @@
       link.href = available ? url : releases + '/latest';
     }
     const body = typeof release.body === 'string' ? release.body : '';
-    if (displayed?.tag !== tag || displayed.body !== body) {
+    if (displayed.version !== version || (body && displayed.body !== body)) {
       for (const label of versions) label.textContent = 'v' + version;
       showNotes(body);
-      displayed = { tag, body };
+      displayed = { version, body };
     }
   }
 
@@ -72,12 +91,7 @@
       if (!response.ok) throw new Error('Release lookup failed');
       applyRelease(await response.json());
     } catch {
-      // GitHub may rate-limit an IP. Route visitors to the live release page
-      // instead of sending them to an installer we can no longer verify.
-      for (const link of downloads) link.href = releases + '/latest';
-      for (const label of versions) label.textContent = 'Latest release';
-      showNotes('');
-      displayed = null;
+      // Leave the verified version, notes and installer links in place.
     } finally {
       clearTimeout(timeout);
       checking = false;
@@ -107,6 +121,7 @@
     event.preventDefault();
     recheckIfDue();
     notes.showModal();
+    notes.scrollTop = 0;
   };
   notes.querySelector('button').onclick = () => notes.close();
   notes.onclick = (event) => {
@@ -126,12 +141,17 @@
     for (const t of tracks) t.effect.cancel();
     tracks.length = 0;
     if (motion.matches || !Element.prototype.animate) return;
+    track('.highlights', '#h-new', { transform: 'translateY(32px)', opacity: 0.2 });
+    for (const side of ['first', 'last']) {
+      const target = '.story:' + side + '-child';
+      track(target, target + ' .detail', { transform: 'translateY(45px) scale(.96)', opacity: 0.3 });
+    }
     track('#themes', '.looks-copy h2', { transform: 'translateX(-12%) rotate(-3deg)', opacity: 0.1 });
     track('#themes', '.looks-copy .sub', { transform: 'translateX(-12%)', opacity: 0.15 }, 0.92, 0.45);
     track(
       '#themes',
       '.looks-art',
-      { transform: 'perspective(1100px) translateY(70px) rotateY(-24deg) scale(.81)', opacity: 0.24 },
+      { transform: 'perspective(1100px) translateY(70px) rotateY(-12deg) scale(.92)', opacity: 0.24 },
       1,
       0.38,
     );
@@ -139,7 +159,7 @@
     track(
       '.win',
       '#win-shot',
-      { transform: 'perspective(1350px) rotateX(26deg) translateY(65px) scale(.78)', opacity: 0.25 },
+      { transform: 'perspective(1350px) rotateX(14deg) translateY(45px) scale(.95)', opacity: 0.25 },
       0.94,
       0.14,
     );
@@ -198,8 +218,8 @@
       }
     });
     if (!motion.matches) {
-      const open = clamp((tops[0] - vh * 0.13) / (vh * 0.65));
-      d.querySelector('.frame').style.setProperty('--hinge', open * 16 + 'deg');
+      const open = Math.sin(Math.PI * clamp(scrollY / (vh * 0.55))) * clamp(tops[0] / 200);
+      d.querySelector('.frame').style.setProperty('--hinge', open > 0 ? 'x ' + open * 7 + 'deg' : 'none');
       d.querySelector('.hero').style.setProperty('--drift', Math.min(140, scrollY * 0.22) + 'px');
     }
   }
@@ -223,16 +243,20 @@
   const pgs = new Map([...d.querySelectorAll('.pg')].map((im) => [im.dataset.pg, im]));
   const order = chips.map((c) => c.dataset.pg);
   const says = {
-    idle: 'Closed, it keeps to the time, the date and a little face',
-    home: 'The song, Wi-Fi, Bluetooth, volume and brightness at a glance',
-    music: 'The cover, the controls and the words in time with the song',
-    weather: 'Now, the next hours and the week ahead',
-    tools: 'A focus timer, snip, a colour picker and keep awake',
-    colors: 'Pick an accent, adjust the glow, or try a preset palette',
-    chat: 'Plan a focus session with AI right at the top of your screen',
-    calls: 'Check your microphone and headphones before a call',
-    toolbox: 'Drop a file. Shrink it, convert it, zip it, all on your PC',
-    converter: 'Units and currencies, even offline',
+    idle: 'Keep an eye on your focus timer with the notch closed.',
+    projects: 'Reopen a project and see the note you left for yourself.',
+    notes: 'Check off a list without leaving your current window.',
+    hardware: 'See CPU, memory and network activity as it changes.',
+    week: 'Pick a day next week to see the forecast by the hour.',
+    home: 'Control playback, Wi-Fi, Bluetooth, volume and brightness.',
+    music: 'Skip tracks, scrub through a song or adjust the volume.',
+    weather: 'Check the temperature now and see the next seven days.',
+    tools: 'Start a focus timer, take a snip or pick a color.',
+    colors: 'Pick an accent, adjust the glow, or try a preset palette.',
+    chat: 'Continue a conversation or start a new one in Ask AI.',
+    calls: 'Check your microphone and headphones before a call.',
+    toolbox: 'Drop a file. Shrink it, convert it, zip it, all on your PC.',
+    converter: 'Choose your units, type a value and copy the result.',
   };
 
   const menu = d.querySelector('.menu');
@@ -332,7 +356,9 @@
   }
   query.oninput = filterPages;
   query.onkeydown = (e) => {
-    if (e.key === 'Enter') pinned.querySelector('button:not([hidden])')?.click();
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    pinned.querySelector('button:not([hidden])')?.click();
   };
   start.onclick = () => toggleLauncher(launcher.hidden);
   search.onclick = () => toggleLauncher(true);
@@ -362,10 +388,19 @@
     tour.querySelector('span').textContent = 'See it in action';
   }
 
-  chips[1].setAttribute('aria-selected', 'true');
+  const strip = d.querySelector('.chips');
   const show = controls(chips, (button, index) => {
+    const rect = button.getBoundingClientRect();
+    const box = strip.getBoundingClientRect();
+    if (rect.left < box.left || rect.right > box.right) {
+      strip.scrollBy({
+        left: rect.left - box.left - (box.width - rect.width) / 2,
+        behavior: motion.matches ? 'instant' : 'smooth',
+      });
+    }
     current = index;
     const name = button.dataset.pg;
+    notch.setAttribute('aria-label', button.textContent + '. Show next feature');
     notch.classList.toggle('is-closed', name === 'idle');
     pgs.forEach((image, key) => image.classList.toggle('on', key === name));
     caption.textContent = says[name];
@@ -375,6 +410,14 @@
       shortcut.setAttribute('aria-pressed', String(shortcut.dataset.page === name));
   });
   const advance = () => show((current + 1) % order.length);
+  $('back').onclick = () => {
+    stop();
+    show((current + order.length - 1) % order.length);
+  };
+  $('forward').onclick = () => {
+    stop();
+    advance();
+  };
   notch.onclick = () => {
     stop();
     advance();
@@ -390,7 +433,7 @@
     scene.scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth', block: 'center' });
     tour.querySelector('span').textContent = 'Pause demo';
     pause.hidden = false;
-    const highlights = ['idle', 'home', 'music', 'weather', 'tools', 'colors', 'chat'];
+    const highlights = ['idle', 'home', 'music', 'projects', 'notes', 'week', 'hardware', 'converter'];
     let step = 0;
     show(order.indexOf(highlights[step]));
     timer = setInterval(() => {
@@ -428,7 +471,7 @@
   });
 
   // Damped, frame-rate independent tilt. Sleep once the model settles.
-  let pitch = -1,
+  let pitch = 0,
     yaw = 0,
     targetPitch = pitch,
     targetYaw = yaw,
@@ -443,6 +486,7 @@
     laptop.style.setProperty('--gleam', 28 + yaw * 2.6 + '%');
     frame =
       Math.abs(pitch - targetPitch) + Math.abs(yaw - targetYaw) > 0.015 ? requestAnimationFrame(render) : 0;
+    if (!frame && !targetPitch && !targetYaw) laptop.style.transform = '';
   }
 
   function tilt(x, y) {
@@ -472,11 +516,11 @@
       const dx = (e.clientX - drag.x) / rect.width,
         dy = (e.clientY - drag.y) / rect.height;
       drag.moved ||= Math.abs(dx) + Math.abs(dy) > 0.015;
-      tilt(Math.max(-8, Math.min(3, -1 - dy * 18)), Math.max(-18, Math.min(18, dx * 42)));
+      tilt(Math.max(-8, Math.min(3, -dy * 18)), Math.max(-18, Math.min(18, dx * 42)));
     } else if (e.pointerType === 'mouse' && !motion.matches) {
       const x = (e.clientX - rect.left) / rect.width - 0.5,
         y = (e.clientY - rect.top) / rect.height - 0.5;
-      tilt(-1 - y * 3.5, x * 9);
+      tilt(-y * 3.5, x * 9);
     }
   };
   scene.onpointerup = (e) => {
@@ -486,21 +530,35 @@
       notch.focus({ preventScroll: true });
     }
     drag = null;
-    tilt(-1, 0);
+    tilt(0, 0);
   };
   scene.onlostpointercapture = () => {
     drag = null;
-    tilt(-1, 0);
+    tilt(0, 0);
   };
   scene.onpointerleave = () => {
-    if (!drag) tilt(-1, 0);
+    if (!drag) tilt(0, 0);
   };
 
-  const themeUrl = (name) => 'assets/shots/theme-' + name + '.webp?v=13';
+  const finishes = {
+    mono: 'A jet-black panel with white icons and an amber accent from the album cover.',
+    original: 'Blue switches and fine, sweeping lines across a midnight blue panel.',
+    minimal: 'Square controls, a charcoal background and small touches of green.',
+    neon: 'Angular keys, pixel lettering and electric yellow against deep teal.',
+    liquid: 'Frosted blue glass with a turquoise edge and light behind the controls.',
+    crystal: 'Violet facets catch the light along the bottom of the notch.',
+    abyss: 'Thin waves and tiny bubbles drift behind a row of dark, round controls.',
+    g6: 'A pair of palm trees frames the pink sliders against a teal sky.',
+    coffee: 'Caramel highlights, rounded lettering and a cup tucked in the corner.',
+  };
+  const themeUrl = (name) => 'assets/shots/theme-' + name + '.webp?v=20';
   const theme = $('theme-stage').querySelector('img');
   controls(
     [...d.querySelectorAll('[data-theme]')],
     (button) => {
+      $('themes').dataset.finish = button.dataset.theme;
+      $('h-themes').textContent = button.textContent;
+      $('finish-description').textContent = finishes[button.dataset.theme];
       theme.classList.remove('switched');
       theme.onload = () => theme.classList.add('switched');
       theme.src = themeUrl(button.dataset.theme);
@@ -517,11 +575,28 @@
         image.setAttribute('aria-hidden', String(!on));
       });
   });
+  for (const story of d.querySelectorAll('.story')) {
+    const images = story.querySelectorAll('img');
+    controls([...story.querySelectorAll('[data-view]')], (button, index) => {
+      images.forEach((image, i) => image.classList.toggle('on', i === index));
+      story.querySelector('.detail').setAttribute('aria-label', 'Enlarge ' + button.textContent);
+    });
+  }
+
   // Use the original app render outside the laptop's perspective transform.
   const viewer = $('viewer');
   const large = viewer.querySelector('img');
   const title = $('viewer-title');
   const galleries = {
+    story: (trigger) => {
+      const story = trigger.closest('.story');
+      const images = story.querySelectorAll('img');
+      return [...story.querySelectorAll('[data-view]')].map((button, i) => ({
+        image: images[i],
+        label: button.textContent,
+        selected: button.getAttribute('aria-selected') === 'true',
+      }));
+    },
     demo: () =>
       chips.map((button) => ({
         image: button.dataset.pg === 'idle' ? notch.querySelector('.closed') : pgs.get(button.dataset.pg),
@@ -555,7 +630,7 @@
   for (const button of d.querySelectorAll('[data-enlarge]')) {
     button.onclick = () => {
       stop();
-      gallery = galleries[button.dataset.enlarge]();
+      gallery = galleries[button.dataset.enlarge](button);
       position = gallery.findIndex((item) => item.selected);
       browse(0);
       viewer.showModal();
