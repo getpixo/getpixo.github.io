@@ -21,7 +21,8 @@
         && a.browser_download_url === url && Number.isSafeInteger(a.size) && a.size > 0);
       if (asset) files[arch] = {url, size: asset.size};
     }
-    if (!files.x64 && !files.arm64) return;
+    // Wait until both installers have finished uploading before advertising a release.
+    if (!files.x64 || !files.arm64) return;
     return {files, tag:'v' + v.join('.'), newer:delta > 0, body:data.body};
   }
 
@@ -41,7 +42,7 @@
     }
     document.querySelector('#other').textContent = arch === 'arm64' ? 'x64 options' : 'ARM64 options';
     const file = latest?.files[arch];
-    sizes.textContent = file ? (file.size / 1048576).toFixed(1) + ' MB' : latest ? 'GitHub' : arch === 'arm64' ? '6.4 MB' : '6.5 MB';
+    sizes.textContent = file ? (file.size / 1048576).toFixed(1) + ' MB' : latest ? 'GitHub' : arch === 'arm64' ? '6.5 MB' : '6.7 MB';
     if (!latest || !latest.newer || latest.tag === current) return;
     current = latest.tag;
     for (const el of all('[data-version]')) el.textContent = current;
