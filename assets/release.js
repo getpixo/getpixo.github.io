@@ -42,10 +42,12 @@
     }
     document.querySelector('#other').textContent = arch === 'arm64' ? 'x64 options' : 'ARM64 options';
     const file = latest?.files[arch];
-    sizes.textContent = file ? (file.size / 1048576).toFixed(1) + ' MB' : latest ? 'GitHub' : arch === 'arm64' ? '6.5 MB' : '6.7 MB';
+    sizes.textContent = file ? (file.size / 1000000).toFixed(1) + ' MB' : latest ? 'GitHub' : arch === 'arm64' ? '7.3 MB' : '7.5 MB';
     if (!latest || !latest.newer || latest.tag === current) return;
     current = latest.tag;
     for (const el of all('[data-version]')) el.textContent = current;
+    const installHint = document.querySelector('#revision-hint');
+    if (installHint) installHint.hidden = true;
     const changes = document.querySelector('#changes');
     const notes = typeof latest.body === 'string' ? latest.body.slice(0, 5000).split(/\r?\n/)
       .map(line => line.trim()).filter(line => line && !/^(#|!|<|https:|\x60{3})/i.test(line))

@@ -5,28 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Pixo 3 — A Windows notch built in Rust</title>
-<meta name="description" content="Keep music, weather, quick settings and more at the top of your screen. Pixo is a free Windows notch, rebuilt in Rust.">
+<title>Pixo for Windows · An interactive notch built in Rust</title>
+<meta name="description" content="Launch a game, check CPU load or skip a song from the top of your screen. Meet Pixo, a free Windows notch built in Rust. Available for x64 and ARM64.">
 <meta name="theme-color" content="#98c4ff">
 <link rel="icon" href="assets/pixo.svg">
 <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=302">
+<link rel="stylesheet" href="assets/site.css?v=380">
 <meta property="og:title" content="Pixo 3 — A Windows notch built in Rust">
-<meta property="og:description" content="Meet the little face at the top of your desktop. Free for Windows.">
+<meta property="og:description" content="A home for games, messages and music at the top of your screen. Free for Windows.">
 <meta property="og:url" content="https://getpixo.github.io/">
-<meta property="og:image" content="https://getpixo.github.io/assets/v3/share.png">
-<meta property="og:image:alt" content="Pixo in purple headphones over a pixel art sunset. A Windows notch built in Rust.">
+<meta property="og:image" content="https://getpixo.github.io/assets/v380/share.png">
+<meta property="og:image:alt" content="Pixo wearing headphones and holding a game controller over a pixel art sunset.">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/landscape.js?v=302" defer></script>
-<script src="assets/release.js?v=304" defer></script>
-<script src="assets/app.js?v=302" defer></script>
+<script src="assets/landscape.js?v=380" defer></script>
+<script src="assets/release.js?v=380" defer></script>
+<script src="assets/app.js?v=380" defer></script>
 </head>
 <body>
 <a class="skip" href="#demo">Skip to the tour</a>
-<svg aria-hidden="true" width="0" height="0" class="sprite"><symbol id="i-win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5l8.6-1.2v7.5H2zm10-1.4L22 2v9.3H12zM2 12.7h8.6v7.5L2 19zm10 0h10V22l-10-1.6z"/></symbol><symbol id="i-git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8A11.4 11.4 0 0 0 8.4 23c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.6 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.1 5 18.1 5.2 18.1 5.2c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A11.4 11.4 0 0 0 12 .8"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4v16l14-8Z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M8 17V5l12-2v12M8 9l12-2"/><ellipse cx="5" cy="18" rx="3" ry="2.6"/><ellipse cx="17" cy="16" rx="3" ry="2.6"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6 18a4 4 0 0 1-.5-8A6 6 0 0 1 17 9a4.6 4.6 0 1 1 1 9Z"/></symbol><symbol id="i-tools" viewBox="0 0 24 24"><path d="M14 4a6 6 0 0 0-4 7L3 18a2 2 0 0 0 3 3l7-7a6 6 0 0 0 7-7l-4 4-3-3 4-4z"/></symbol><symbol id="i-color" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9c0 5-8 0-7 5q2 4-2 4Z"/><path d="M7 11h.1M11 7h.1M16 9h.1" stroke-width="3"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol></svg>
+<svg aria-hidden="true" width="0" height="0" class="sprite"><symbol id="i-win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 5l8.6-1.2v7.5H2zm10-1.4L22 2v9.3H12zM2 12.7h8.6v7.5L2 19zm10 0h10V22l-10-1.6z"/></symbol><symbol id="i-git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8A11.4 11.4 0 0 0 8.4 23c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.6 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.1 5 18.1 5.2 18.1 5.2c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A11.4 11.4 0 0 0 12 .8"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4v16l14-8Z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M8 17V5l12-2v12M8 9l12-2"/><ellipse cx="5" cy="18" rx="3" ry="2.6"/><ellipse cx="17" cy="16" rx="3" ry="2.6"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6 18a4 4 0 0 1-.5-8A6 6 0 0 1 17 9a4.6 4.6 0 1 1 1 9Z"/></symbol><symbol id="i-tools" viewBox="0 0 24 24"><path d="M14 4a6 6 0 0 0-4 7L3 18a2 2 0 0 0 3 3l7-7a6 6 0 0 0 7-7l-4 4-3-3 4-4z"/></symbol><symbol id="i-color" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9c0 5-8 0-7 5q2 4-2 4Z"/><path d="M7 11h.1M11 7h.1M16 9h.1" stroke-width="3"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><path d="M8 6h8c3 0 4 2 5 6l1 5c.4 2.9-2 3.8-4.2 1.5L15 16H9l-2.8 2.5C4 20.8 1.6 19.9 2 17l1-5c1-4 2-6 5-6Z"/><path d="M8 9.5v4M6 11.5h4m5 1h.1m2.4-2h.1"/></symbol>
+<symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 18a9 9 0 1 1 5 3L3 22zM8 10h8m-8 4h4"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v8q0 2-2 2h-4v-7H9v7H5q-2 0-2-2z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 4c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9Z" fill="currentColor"/><path d="M19 2v6m-3-3h6"/></symbol></svg>
 <main>
-<div class="sky" id="main">
-<canvas aria-hidden="true" id="valley"></canvas><div class="twinkles" aria-hidden="true"></div>
+<div class="sky" id="main" data-scene="game">
+<canvas aria-hidden="true" id="valley"></canvas><div class="twinkles" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+<div aria-hidden="true" class="aura"></div><div aria-hidden="true" class="meteor"></div>
 <header class="wrap">
  <a class="brand" href="#main"><span class="mark"></span>Pixo</a>
  <nav id="links" aria-label="Main"><a href="#demo">Explore</a><a href="#themes">Themes</a><a href="#settings">Settings</a><a href="#faq">FAQ</a></nav>
@@ -35,17 +41,19 @@
 <div class="hero-area">
 <section class="hero wrap" aria-labelledby="product">
  <div class="copy">
-  <a href="https://github.com/Prism99-collab/Pixo/releases/latest" id="news" aria-haspopup="dialog"><i></i><b data-version>v3.0.4</b><span>What’s new</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  <a href="https://github.com/Prism99-collab/Pixo/releases/latest" id="news" aria-haspopup="dialog"><i></i><b data-version>v3.8.0</b><span>What’s new</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   <h1 id="product">Pixo<svg aria-hidden="true" viewBox="0 0 13 12" class="heart"><path fill="#ee478a" d="M1 1h4v1h1v1h1V2h1V1h4v1h1v5h-1v1h-1v1h-1v1H9v1H8v1H5v-1H4v-1H3V9H2V8H1V7H0V2h1z"/><path fill="#ff70ae" d="M1 1h4v1h1v1h1V2h1V1h4v5h-1v1h-1v1H9v1H8v1H5V9H4V8H3V7H2V6H1Z"/><path fill="#ffe5ff" d="M2 2h2v1H3v1H2Z"/></svg></h1>
-  <h2>The Windows notch, built in <em>Rust</em>.</h2>
-  <p>Skip a song, find a file, or check the weather. Just move your mouse to the top of your screen.</p>
-  <div class="buttons"><a class="btn" data-dl="x64" data-auto href="https://github.com/Prism99-collab/Pixo/releases/download/v3.0.4/Pixo-Setup-3.0.4-x64.exe"><svg class="ic" aria-hidden="true"><use href="#i-win"/></svg> Download for Windows</a><a class="tour" href="#demo"><span><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span>Take a tour</a></div>
-  <div class="details">Free <i></i> <span data-size>6.7 MB</span> <i></i> <a href="#download" id="other">ARM64 available</a></div>
+  <h2>Your Windows notch, built in <em>Rust</em>.</h2>
+  <p>Move your pointer to the top of your screen to launch a game, skip a song or catch up on messages.</p>
+  <div class="buttons"><a class="btn" data-dl="x64" data-auto href="https://github.com/Prism99-collab/Pixo/releases/download/v3.8.0/Pixo-Setup-3.8.0-x64.exe"><svg class="ic" aria-hidden="true"><use href="#i-win"/></svg> Download for Windows</a><a class="tour" href="#demo"><span><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></span>Try the notch</a></div>
+  <div class="details">Free <i></i> <span data-size>7.5 MB</span> <i></i> <a href="#download" id="other">ARM64 options</a></div>
  </div>
- <div class="stage"><div class="tag" id="tip" aria-live="polite">Click me!</div>
+ <div class="stage"><div class="tag" id="tip" aria-live="polite">Tap me!</div>
  <svg class="doodle" viewBox="0 0 103 64" aria-hidden="true"><path d="M97 6C76 32 47 28 51 15C56 2 85 34 17 53m10-16L10 55l24 3"/></svg>
+ <div class="bits" aria-hidden="true"><i>+</i><i>×</i><i>○</i></div>
+ <div class="flakes" aria-hidden="true"><i>❄</i><i>❄</i><i>❄</i></div>
  <span class="note n1" aria-hidden="true">♫</span><span class="note n2" aria-hidden="true">♪</span><span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
- <button id="buddy" aria-label="Say hello to Pixo" type="button">
+ <button id="buddy" aria-label="Play with Pixo" type="button">
 <svg viewBox="0 0 440 380" class="pet" aria-hidden="true">
 <defs>
  <radialGradient id="shell" cx=".4" cy=".21" r=".8"><stop stop-color="#fff"/><stop offset=".46" stop-color="#fffaff"/><stop offset=".76" stop-color="#e5e6ff"/><stop offset=".93" stop-color="#b4a8ee"/><stop offset="1" stop-color="#9285cc"/></radialGradient>
@@ -74,48 +82,108 @@
  <path d="M354 196q1-38 28-38" fill="none" stroke="#d2c9ff" stroke-width="5" stroke-linecap="round"/>
  <ellipse cx="387" cy="217" rx="25" ry="50" fill="#b4aaff"/><ellipse cx="388" cy="216" rx="24" ry="49" fill="url(#button)"/>
  <path d="M377 217v-5m6-5v17m7-25v33m6-22v12m6-9v4" fill="none" stroke="#8ffaff" stroke-width="3" stroke-linecap="round"/></g>
+<defs>
+ <linearGradient id="pad" x2=".25" y2="1"><stop stop-color="#7855db"/><stop offset=".38" stop-color="#4a3097"/><stop offset="1" stop-color="#2b1d61"/></linearGradient>
+ <linearGradient id="padLip" x2=".18" y2="1"><stop stop-color="#f5ebff"/><stop offset=".25" stop-color="#b697ff"/><stop offset=".88" stop-color="#6951d9"/><stop offset="1" stop-color="#5030bb"/></linearGradient>
+ <path id="shellPad" d="M143 266Q113 266 103 301L90 349C83 383 110 393 130 374L158 346Q164 340 176 340H250Q262 340 268 346L296 374C316 393 343 383 336 349L323 301Q313 266 283 266Z"/>
+ <radialGradient id="glove" cx=".52" cy=".18" r=".84"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f6f3ff"/><stop offset="1" stop-color="#baadea"/></radialGradient>
+ <linearGradient id="scarf" x2=".4" y2="1"><stop stop-color="#ff8ea9"/><stop offset=".5" stop-color="#fa4f88"/><stop offset="1" stop-color="#c02f7a"/></linearGradient>
+</defs>
+<g class="controller">
+ <use href="#shellPad" transform="translate(0 7)" fill="#261451"/>
+ <use href="#shellPad" fill="url(#pad)" stroke="url(#padLip)" stroke-width="5"/>
+ <path d="M129 273Q136 269 152 269H279" fill="none" stroke="#d3bfff" stroke-width="3" stroke-linecap="round"/>
+ <rect x="176" y="279" width="74" height="23" rx="9" fill="#2b1c65" stroke="#a699ff" stroke-width="1.4"/>
+ <g fill="#73ffec"><rect x="191" y="288" width="6" height="5" rx="2"/><rect x="201" y="288" width="6" height="5" rx="2"/><rect x="211" y="288" width="6" height="5" rx="2"/><rect x="221" y="288" width="6" height="5" rx="2"/><rect x="231" y="288" width="6" height="5" rx="2"/></g>
+ <path d="M134 283h15v14h14v15h-14v14h-15v-14h-14v-15h14Z" fill="#22154e" stroke="#1b104a" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M134 280h15v14h14v15h-14v14h-15v-14h-14v-15h14Z" fill="#413289" stroke="#9784e8" stroke-width="2" stroke-linejoin="round"/>
+ <g stroke="#271751" stroke-width="3"><circle cx="284" cy="286" r="9" fill="#ffcb64"/><circle cx="268" cy="303" r="9" fill="#64d9ff"/><circle cx="301" cy="303" r="9" fill="#ff609e"/><circle class="action-key" cx="284" cy="320" r="9" fill="#4bf1ce"/></g>
+ <g fill="#140e42" stroke="#9681f4" stroke-width="1.5"><circle cx="181" cy="321" r="14"/><circle cx="244" cy="321" r="14"/></g>
+ <g fill="#372a74"><circle cx="181" cy="318" r="10"/><circle cx="244" cy="318" r="10"/></g>
+ <path d="M211 316q-7-7-10-1t10 15q16-10 11-15t-11 1" fill="#ff85bd"/>
+ <g class="mitt left-hand"><path d="M76 307C86 296 96 294 107 297C121 294 130 303 126 313C123 321 114 323 113 328C126 333 130 350 116 357C95 370 64 348 68 324Q69 315 76 307" fill="url(#glove)" stroke="#ddd4ff" stroke-width="2"/><path d="M80 315Q85 306 96 306" stroke="white" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+ <g class="mitt right-hand"><path d="M337 292C322 289 309 291 305 302C300 313 311 318 315 323C298 337 311 354 325 356C350 360 372 330 359 310Q353 295 337 292" fill="url(#glove)" stroke="#ddd4ff" stroke-width="2"/><path d="M317 303Q327 297 339 302" stroke="white" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+</g>
+<g class="winter">
+ <path d="M125 320Q66 320 52 360l39-3 9 17q20-32 64-34Z" fill="url(#scarf)"/>
+ <path d="M107 289Q212 327 318 287C347 278 355 316 331 330Q226 388 105 333C80 322 81 280 107 289" fill="url(#scarf)" stroke="#ffadd2" stroke-width="3"/>
+ <path d="M102 301Q201 350 327 300" fill="none" stroke="#ffe2d5" stroke-width="7"/>
+ <path d="M108 316Q227 366 327 313" fill="none" stroke="#ffa0ae" stroke-width="5"/>
+ <g fill="url(#glove)"><ellipse cx="131" cy="323" rx="32" ry="25" transform="rotate(22 131 323)"/><ellipse cx="299" cy="323" rx="32" ry="25" transform="rotate(-22 299 323)"/></g>
+</g>
 </g></g>
 </svg></button>
+<div class="moods" role="group" aria-label="Choose Pixo’s mood">
+ <button type="button" aria-pressed="true" data-mood="game"><svg class="ic" aria-hidden="true"><use href="#i-game"/></svg>Gaming</button>
+ <button type="button" aria-pressed="false" data-mood="music"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg>Music</button>
+ <button type="button" aria-pressed="false" data-mood="snow"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg>Weather</button>
+</div>
  </div>
 </section>
 </div>
-<div class="world-controls wrap"><button type="button" id="pause" aria-label="Pause animations"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button></div>
+<div class="world-controls wrap"><a href="#demo" class="dive" aria-label="Explore Pixo"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></a><button type="button" id="pause" aria-label="Pause animations"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button></div>
 </div>
 <div class="below">
-<section class="wrap chapter" id="demo">
- <div class="chapter-heading"><span class="kicker"><svg class="guide" viewBox="0 0 440 380" aria-hidden="true"><use href="#guide-face"/></svg> A quick tour</span><h2>A peek inside.</h2><p>Try a few of my favorite pages.</p></div>
- <div class="tabrow" id="features" role="group" aria-label="Preview a page">
- <button aria-pressed="true" data-page="0"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg> Music</button><button aria-pressed="false" data-page="11"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg> Weather</button><button aria-pressed="false" data-page="16"><svg class="ic" aria-hidden="true"><use href="#i-tools"/></svg> Toolbox</button><button aria-pressed="false" data-page="4"><svg class="ic" aria-hidden="true"><use href="#i-color"/></svg> Colors</button></div>
- <div class="desktop" id="screen">
- <div class="window"><button class="shot" aria-label="Enlarge Pixo preview"><img id="sample" width="660" height="420" src="assets/v3/neon-0.png" loading="lazy" alt="Pixo music and quick controls in Neon"></button></div>
- <button class="full" aria-label="Open larger preview"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
+<section class="wrap chapter" id="demo" aria-labelledby="tour-title">
+ <div class="chapter-heading"><span class="kicker"><svg class="guide" viewBox="0 0 440 380" aria-hidden="true"><use href="#guide-face"/></svg>Interactive tour</span>
+  <h2 id="tour-title">Inside the notch</h2>
+  <p>Switch pages, try a theme or fold the notch away.</p>
  </div>
- <p class="caption" id="caption" aria-live="polite">Change tracks and adjust volume without leaving your game.</p>
- <div class="themes" id="themes"><h3>Pick a theme.</h3><div id="swatches" role="group" aria-label="Theme"></div></div>
+ <div class="tabrow" id="features" role="group" aria-label="Preview a page">
+   <button aria-pressed="true" data-page="21" data-caption="Pin a favorite, launch it, then check your playtime and FPS after the session."><svg class="ic" aria-hidden="true"><use href="#i-game"/></svg>Gaming</button>
+   <button aria-pressed="false" data-page="1" data-caption="Open Hardware → CPU. Each little piston follows one logical processor."><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg>Hardware</button>
+   <button aria-pressed="false" data-page="7" data-caption="Catch up on messages from Windows notifications without hunting through open apps."><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Flow</button>
+   <button aria-pressed="false" data-page="0" data-caption="Skip a song, adjust the volume and check your headset battery."><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</button>
+   <button aria-pressed="false" data-page="8" data-caption="Press Alt + Space to find an app or preview a file."><svg class="ic" aria-hidden="true"><use href="#i-find"/></svg>Search</button>
+   <button aria-pressed="false" data-page="11" data-caption="See when the rain starts. Pixo even puts on a scarf when it’s cold."><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg>Weather</button>
+   <button aria-pressed="false" data-page="16" data-caption="Drop in a file to convert an image, trim a clip or merge PDFs."><svg class="ic" aria-hidden="true"><use href="#i-tools"/></svg>Toolbox</button>
+   <button aria-pressed="false" data-page="4" data-caption="Pick separate colors for the clock, glow and other details."><svg class="ic" aria-hidden="true"><use href="#i-color"/></svg>Colors</button>
+ </div>
+ <div class="desktop" id="screen" data-theme="neon">
+  <div class="window">
+   <button class="shot" aria-label="Enlarge Pixo preview" id="notch"><span class="mini-face" aria-hidden="true"><i></i><i></i></span><img id="sample" width="944" height="564" src="assets/v380/neon-21.png" loading="lazy" alt="Pixo Gaming in Neon"></button>
+  </div>
+  <button type="button" class="fold" aria-label="Collapse notch" title="Collapse notch" aria-expanded="true" aria-controls="notch">
+   <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18M6 15l6-6 6 6"/></svg>
+  </button>
+  <div class="preview-nav">
+   <button id="prev" aria-label="Previous page"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+   <span id="count">01 / 08</span>
+   <button id="next" aria-label="Next page"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+  </div>
+  <button class="full" aria-label="Open larger preview"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
+ </div>
+ <div class="readout"><p class="caption" id="caption" aria-live="polite">Pin a favorite, launch it, then check your playtime and FPS after the session.</p>
+ <button id="recap" aria-pressed="false">See a recap <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+ <div class="themes" id="themes"><h3>Theme</h3><div id="swatches" role="group" aria-label="Theme"></div></div>
 </section>
 <section class="chapter tune" id="settings"><div class="wrap two">
- <div><span class="kicker"><svg class="guide" viewBox="0 0 440 380" aria-hidden="true"><use href="#guide-face"/></svg> Preferences</span><h2>Make it yours.</h2><p>Right-click Pixo in the system tray and open Preferences. Here’s where I get my look.</p>
+ <div><span class="kicker"><svg class="guide" viewBox="0 0 440 380" aria-hidden="true"><use href="#guide-face"/></svg> Preferences</span><h2>Make it yours</h2><p>Click the gear in Pixo or right-click the tray icon and choose Preferences.</p>
  <div id="prefs" role="group" aria-label="Settings previews">
- <button data-pic="themes" aria-pressed="true">Themes & particles <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
- <button data-pic="clocks" aria-pressed="false">Salat clocks <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
- <button data-pic="game-overlay" aria-pressed="false">Game overlay <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
- <button class="prefs-preview" aria-label="Enlarge preferences"><img id="settings-shot" src="assets/v3/themes.png" alt="Pixo theme options and particles" width="906" height="710" loading="lazy"><span class="full"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></span></button>
+ <button data-pic="face" aria-pressed="true">Face & reactions<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+ <button data-pic="idle" aria-pressed="false">When the notch is closed<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+ <button data-pic="themes" aria-pressed="false">Themes & particles<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+ <button data-pic="game-overlay" aria-pressed="false">In-game overlay<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+ <button data-pic="clocks" aria-pressed="false">Salat clocks<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div>
+ <button class="prefs-preview" aria-label="Enlarge preferences"><img id="settings-shot" src="assets/v380/face.png" alt="Preferences for Pixo’s expressions and movement" width="906" height="710" loading="lazy"><span class="full"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></span></button>
 </div></section>
 <section class="wrap chapter two" id="faq"><div><span class="kicker"><svg class="guide" viewBox="0 0 440 380" aria-hidden="true"><use href="#guide-face"/></svg> FAQ</span><h2>Good to know.</h2></div>
  <div class="questions">
  <details><summary>Where does Pixo go after I install it?</summary><p>Look at the top edge of your screen. Hover over the notch to open it, or click the tray icon. You can switch between a notch, an island and a thin line in Preferences.</p></details>
  <details><summary>Why rebuild it in Rust?</summary><p>Pixo stays open while you work. We wanted the controls to feel instant and the app to stay light in the background. Larger tools, like the media converter, download when you need them.</p></details>
+ <details><summary>What does Gaming keep track of?</summary><p>Pixo counts time while a game has focus and saves performance charts on this PC. Average FPS and 1% lows need frame data. Open a game’s Recap to clear its history without touching your saves. <a class="verify" href="https://github.com/Prism99-collab/Pixo/blob/main/docs/GAMING.md">Gaming guide ↗</a></p></details>
+ <details><summary>Why does a chat sometimes show only a badge?</summary><p>Flow shows the text Windows receives. If Discord sends just a badge, choose <strong>Load preview</strong> to open the conversation in Discord. Doing that may mark it as read.</p></details>
  <details><summary>Can I hide it while I play?</summary><p>Yes. Turn on Hide in full screen in Preferences to keep Pixo out of the way during games and movies.</p></details>
- <details><summary>How do updates work?</summary><p>On 3.0.3 or earlier? Run the new installer once. From 3.0.4, Pixo checks when it starts and tries again if you’re offline. Choose <strong>Install and restart</strong> to let Pixo download and verify the update, then reopen with a quick tour of what changed. You can choose Later or manage checks in Preferences → Updates.</p></details>
- <details><summary>How can I check my download?</summary><p>Each release includes a SHA256SUMS.txt file. Match the hash of your installer to the one listed for your PC’s architecture on the <a class="verify" href="https://github.com/Prism99-collab/Pixo/releases/latest">GitHub release page ↗</a>.</p></details>
+ <details><summary>How do updates work?</summary><p>Starting with 3.0.4, Pixo checks for updates at startup. Choose <strong>Install and restart</strong> to download and verify the update. You can also check in Preferences → Updates. <span id="revision-hint">If you installed the first 3.8.0 build, run the installer again to get the new face reactions. The two builds share a version number.</span></p></details>
+ <details><summary>How can I check my download?</summary><p>The Windows installers are unsigned. Each release includes a SHA256SUMS.txt file. Match the hash of your installer to the one listed for your PC’s architecture on the <a class="verify" href="https://github.com/Prism99-collab/Pixo/releases/latest">GitHub release page ↗</a>.</p></details>
  <details><summary>Can I use it without AI?</summary><p>Yes. Music, timers, notes and quick controls work without an AI account. If you want to try chat, choose a provider in Preferences → AI chat.</p></details>
  <details><summary>Which download should I pick?</summary><p>Choose x64 for Intel or AMD, or ARM64 for Snapdragon. If you’re unsure, check System type in Windows Settings → System → About.</p></details>
  </div>
 </section>
 <section class="chapter end" id="download"><div class="wrap">
  <a href="#main" class="mark" aria-label="Back to Pixo"></a>
- <h2>See you up there.</h2><p>Pixo <span data-version>v3.0.4</span> · Free for Windows 10 & 11</p>
- <div class="buttons"><a class="btn" data-dl="x64" href="https://github.com/Prism99-collab/Pixo/releases/download/v3.0.4/Pixo-Setup-3.0.4-x64.exe"><svg class="ic" aria-hidden="true"><use href="#i-win"/></svg> Windows x64</a><a class="btn alt" data-dl="arm64" href="https://github.com/Prism99-collab/Pixo/releases/download/v3.0.4/Pixo-Setup-3.0.4-arm64.exe"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Windows ARM64</a></div>
+ <h2>See you up there.</h2><p>Pixo <span data-version>v3.8.0</span> · Free for Windows 10 & 11</p>
+ <div class="buttons"><a class="btn" data-dl="x64" href="https://github.com/Prism99-collab/Pixo/releases/download/v3.8.0/Pixo-Setup-3.8.0-x64.exe"><svg class="ic" aria-hidden="true"><use href="#i-win"/></svg> Windows x64</a><a class="btn alt" data-dl="arm64" href="https://github.com/Prism99-collab/Pixo/releases/download/v3.8.0/Pixo-Setup-3.8.0-arm64.exe"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Windows ARM64</a></div>
  <a class="verify" href="https://github.com/Prism99-collab/Pixo/releases/latest" id="release-link">Release notes & checksums ↗</a></div>
 </section>
 </div>
@@ -123,6 +191,9 @@
 <footer class="wrap"><a class="brand" href="#main"><i class="mark"></i>Pixo</a><a href="https://github.com/Prism99-collab/Pixo">GitHub</a><a href="https://github.com/Prism99-collab/Pixo/releases">All versions</a><a href="https://github.com/Prism99-collab/Pixo/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/Prism99-collab/Pixo/blob/main/LICENSE">License</a><a href="https://github.com/Prism99-collab/Pixo/issues">Report a bug</a></footer>
 <dialog id="viewer" aria-label="Enlarged preview"><form method="dialog"><button aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></form><div id="zoom"></div></dialog>
 <dialog id="notes" aria-labelledby="whatsnew"><form method="dialog"><button aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></form>
-<span class="kicker">Pixo <span data-version>v3.0.4</span></span><h2 id="whatsnew">What’s new</h2><div id="changes"><p>Save up to 20 window layouts in Desks. Choose a screen and bring your apps back together.</p><p>Press Alt + Space for the new launcher or set shortcuts for individual pages in Preferences.</p><p>Install 3.0.4 once. When the next release arrives, you can update right in Pixo.</p></div>
+<span class="kicker">Pixo <span data-version>v3.8.0</span></span><h2 id="whatsnew">What’s new</h2><div id="changes"><p><strong>Gaming</strong> brings your library into the notch. Launch a game, set a break reminder and check your session recap when you’re done.</p>
+<p><strong>Hardware</strong> shows CPU threads as moving pistons. <strong>Flow</strong> can load a preview when Discord only sends an unread badge.</p>
+<p>Watch Pixo’s face as you switch pages. Look for the magnifying glass in Search and the scarf in Weather.</p>
+<p><strong>Already on the first 3.8.0 build?</strong> Run the installer again for this revision. It adds the new reactions and removes League match tracking.</p></div>
 <a class="btn small" href="https://github.com/Prism99-collab/Pixo/releases/latest">Full release notes <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></dialog>
 </body></html>

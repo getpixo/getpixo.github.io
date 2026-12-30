@@ -3,6 +3,7 @@
   const canvas = document.querySelector('#valley');
   if (!canvas) return;
   const c = canvas.getContext('2d');
+  if (!c) return;
   let seed, W, H;
   function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0; return seed/4294967296}
   const int=Math.floor;
@@ -58,6 +59,7 @@
   }
   function draw(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
+    if (w === 0 || h === 0) return;
     W=Math.max(220,Math.min(860,Math.round(w/2.5)));H=Math.round(W*h/w);
     if(!H||canvas.width===W&&canvas.height===H)return;
     canvas.width=W;canvas.height=H;seed=812;
@@ -73,7 +75,7 @@
     }
     c.globalAlpha=.66;
     for(let i=0;i<14;i++)cloud((.43+rand()*.57)*W,H*((w<=720?.82:.62)+rand()*.11),8+rand()*30,1+rand()*4);
-    cloud(-W*.03,H*.42,W*.12,H*.067);
+    cloud(-W*.04,H*.385,W*.086,H*.043);
     cloud(W*.84,H*.39,W*.19,H*.076);
     cloud(W*.72,H*(w<=720?.83:.64),W*.16,H*.028);
     cloud(W*.39,H*(w<=720?.85:.706),W*.12,H*.021);
@@ -84,6 +86,18 @@
     c.translate(0,H*(1-terrain));
     c.scale(1,terrain);
     const y=int(H*.81);
+    // Sunset is drawn in the same pixel grid as the ridge and lake.
+    const sx=int(W*.546), sy=int(H*.761), radius=Math.max(8,Math.min(H*.069,W*.058));
+    const light = c.createRadialGradient(sx,sy,radius*.6,sx,sy,radius*3.8);
+    light.addColorStop(0,'#fffccc');
+    light.addColorStop(.4,'#ffe89c6e');
+    light.addColorStop(1,'#ffda8900');
+    block(0,0,W,H,light);
+    for(let j=-int(radius);j<=radius;j++){
+      const half=int(Math.sqrt(radius*radius-j*j));
+      if(j>radius*.05 && j%5===0) continue;
+      block(sx-half,sy+j,2*half,1,j<0?'#fffde2':'#fff3b2');
+    }
     ridge(.778,H*.14,3,'#d089cf','#ffc2c3');
     ridge(.802,H*.17,8,'#a776df','#c477bc');
     ridge(.823,H*.19,4,'#7752bf','#b592e9',7);
@@ -93,6 +107,12 @@
       const glint=Math.abs(x/W-.56)<(.02+rand()*.08+u*.07);
       c.globalAlpha=rand()*.8;
       block(x,y+u*(H-y),1+rand()*10,1,glint?'#ffe3b2':rand()<.5?'#f0a4e9':'#522e83');
+    }
+    c.globalAlpha=1;
+    for (let i=0;i<54;i++) {
+      const u=rand(), width=radius*(.25+rand()*.82);
+      c.globalAlpha=(.7-.45*u)*rand();
+      block(sx+(rand()-.5)*radius*(.8+u*3)-width/2,y+u*H*.145,width,1,'#ffedac');
     }
     c.globalAlpha=1;
     function bank(base,rise,k,shade,lit,size){
